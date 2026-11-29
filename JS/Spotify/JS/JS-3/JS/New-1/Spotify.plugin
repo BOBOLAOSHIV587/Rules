@@ -24,11 +24,11 @@ DOMAIN,aet.spotify.com,REJECT
 
 [Script]
 # > Spotify解锁Premium
-http-response ^https:\/\/(spclient\.wg\.spotify\.com|.*-spclient\.spotify\.com(:443)?)\/browsita\/v.\/browse script-path=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/JS/Spotify/JS/JS-3/JS/New-1/Spotify-NoSearchAd.js, requires-body=true, binary-body-mode=true, timeout=10, tag=Search_NoAd
-http-response ^https:\/\/(spclient\.wg\.spotify\.com|.*-spclient\.spotify\.com(:443)?)\/(bootstrap\/v1\/bootstrap|nebula\/v1\/configuration\/attributes)(\?.*)?$ script-path=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/JS/Spotify/JS/JS-3/JS/New-1/261110-Spotify.js, requires-body=true, binary-body-mode=true, timeout=10, tag=261110_SpotifyProto
-http-response ^https:\/\/(spclient\.wg\.spotify\.com|.*-spclient\.spotify\.com(:443)?)\/scrollsita\/v.\/scroll\/spotify script-path=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/JS/Spotify/JS/JS-3/JS/New-1/Spotify-NoScrollAd.js, requires-body=true, binary-body-mode=true, timeout=10, tag=Scroll_NoAd
-http-response ^https:\/\/(spclient\.wg\.spotify\.com|.*-spclient\.spotify\.com(:443)?)\/remote-config-resolver\/v.\/configuration script-path=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/JS/Spotify/JS/JS-3/JS/New-1/Spotify-Remote.js, requires-body=true, binary-body-mode=true, timeout=10, tag=Remote_Spotify
-http-response ^https:\/\/(spclient\.wg\.spotify\.com|.*-spclient\.spotify\.com(:443)?)\/casita\/v.\/home\/default script-path=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/JS/Spotify/JS/JS-3/JS/New-1/Spotify-NoHomeAd.js, requires-body=true, binary-body-mode=true, timeout=10, tag=Home_NoAd
+http-response ^https:\/\/(spclient\.wg\.spotify\.com|.*-spclient\.spotify\.com(:443)?)\/browsita\/v.\/browse script-path=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/JS/Spotify/JS/JS-3/JS/New-1/JS/Spotify-NoSearchAd.js, requires-body=true, binary-body-mode=true, timeout=10, tag=Search_NoAd
+http-response ^https:\/\/(spclient\.wg\.spotify\.com|.*-spclient\.spotify\.com(:443)?)\/(bootstrap\/v1\/bootstrap|nebula\/v1\/configuration\/attributes)(\?.*)?$ script-path=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/JS/Spotify/JS/JS-3/JS/New-1/JS/261110-Spotify.js, requires-body=true, binary-body-mode=true, timeout=10, tag=261110_SpotifyProto
+http-response ^https:\/\/(spclient\.wg\.spotify\.com|.*-spclient\.spotify\.com(:443)?)\/scrollsita\/v.\/scroll\/spotify script-path=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/JS/Spotify/JS/JS-3/JS/New-1/JS/Spotify-NoScrollAd.js, requires-body=true, binary-body-mode=true, timeout=10, tag=Scroll_NoAd
+http-response ^https:\/\/(spclient\.wg\.spotify\.com|.*-spclient\.spotify\.com(:443)?)\/remote-config-resolver\/v.\/configuration script-path=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/JS/Spotify/JS/JS-3/JS/New-1/JS/Spotify-Remote.js, requires-body=true, binary-body-mode=true, timeout=10, tag=Remote_Spotify
+http-response ^https:\/\/(spclient\.wg\.spotify\.com|.*-spclient\.spotify\.com(:443)?)\/casita\/v.\/home\/default script-path=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/JS/Spotify/JS/JS-3/JS/New-1/JS/Spotify-NoHomeAd.js, requires-body=true, binary-body-mode=true, timeout=10, tag=Home_NoAd
 
 [MITM]
 hostname = spclient.wg.spotify.com, *spclient.spotify.com
