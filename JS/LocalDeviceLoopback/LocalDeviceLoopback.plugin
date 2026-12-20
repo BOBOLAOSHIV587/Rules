@@ -1,0 +1,15 @@
+#!name=本机开发服务回环
+#!desc=仅启用 10.7.0.1 本地回环反射,支持虚拟定位与自签免切 VPN。\n本模块仅适用于 Loon iOS 3.5.3 (Build 1007) ~ 3.5.4 (Build 1027)。\n在 3.5.4 (Build 1028) 及之后的版本中，官方已删除 [IP Rewrite] 功能。
+#!date=2026-12-21
+#!category=🐹 BOBO Enhance
+#!loon_version=3.5.3(1007)
+
+[General]
+# 关闭整个 TUN 的 IPv6 VIF；不需要兼容无 IPv6 地址接口的工具时，可以移除此行。仅当本地网络具有有效的 IPv6 网络时才使用 IPv6 VIF
+ipv6-vif = off
+
+# /32 仅将 10.7.0.1 收进 TUN，不为 TUN 额外绑定接口地址。与 bypass-tun 的地址和掩码完全相同时，本包含路由优先。
+include-tun=10.7.0.1/32
+
+[IP Rewrite]
+10.7.0.1 = reflect

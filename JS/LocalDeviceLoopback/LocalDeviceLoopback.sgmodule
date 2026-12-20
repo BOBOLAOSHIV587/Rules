@@ -1,0 +1,13 @@
+#!name=本机开发服务回环
+#!desc=仅启用 10.7.0.1 本地回环反射,支持虚拟定位与自签免切 VPN.\n本模块仅适用于 Surge iOS 5.23.0-6.1.x，升级到 6.2+ 后模块会自动停用，请改用 LocalDevVPN
+#!date=2026-12-21
+#!category=🐹 BOBO Enhance
+#!requirement=CORE_VERSION>=6010000 && CORE_VERSION<6013000 && SYSTEM=='iOS'
+
+[General]
+# 仅当本地网络具有有效的 IPv6 网络时才使用 IPv6 设置 Surge VIF，满足 RemotePairing 的多播发现需求
+ipv6-vif = disabled
+tun-included-routes = %INSERT% 10.7.0.1/32
+
+[IP Rewrite]
+10.7.0.1 = reflect
