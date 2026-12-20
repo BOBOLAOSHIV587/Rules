@@ -1,0 +1,20 @@
+#!name= Pixiv 去广告
+#!desc= 去广告三层（令牌标记会员 + socdm 底栏空响应 + pixon 域名拦截）＋本地浏览记录（记录看过的作品，浏览记录页用本地存档显示；只记装后看过的）
+#!date=2026-12-21
+#!category=🐹 BOBO AD
+#!author=thebestthing[https://github.com/thebestthing/zhl2012]
+#!icon=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/Icons/AppIcons/Image/App/Pixiv.png
+
+[Rule]
+DOMAIN,open-pixon.ads-pixiv.net,REJECT
+
+[Script]
+Pixiv-Ads = type=http-response, pattern=^https?:\/\/oauth\.secure\.pixiv\.net\/auth\/token, requires-body=1, script-path=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/JS/Pixiv/JS/JS-2/Pixiv-Ads.js
+Pixiv-Socdm = type=http-request, pattern=^https?:\/\/d\.socdm\.com\/adsv\/, script-path=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/JS/Pixiv/JS/JS-2/Pixiv-Ads.js
+Pixiv-Hist-illusts = type=http-request, pattern=^https?:\/\/app-api\.pixiv\.net\/v1\/user\/browsing-history\/illusts, script-path=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/JS/Pixiv/JS/JS-2/Pixiv-Ads.js
+Pixiv-Hist-Novels = type=http-request, pattern=^https?:\/\/app-api\.pixiv\.net\/v1\/user\/browsing-history\/novels, script-path=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/JS/Pixiv/JS/JS-2/Pixiv-Ads.js
+Pixiv-Rec-illust = type=http-response, pattern=^https?:\/\/app-api\.pixiv\.net\/v1\/illust\/detail, requires-body=1, script-path=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/JS/Pixiv/JS/JS-2/Pixiv-Ads.js
+Pixiv-Rec-Novel = type=http-response, pattern=^https?:\/\/app-api\.pixiv\.net\/v1\/novel\/detail, requires-body=1, script-path=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/JS/Pixiv/JS/JS-2/Pixiv-Ads.js
+
+[MITM]
+hostname = %APPEND% oauth.secure.pixiv.net, d.socdm.com, app-api.pixiv.net
