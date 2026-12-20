@@ -1,0 +1,26 @@
+#!name=YouTube 首页标签调控
+#!desc=首页标签重排、去广告、后台播放、画中画、默认开启原声字幕全部在本地处理。
+#!date=2026-12-21
+#!category=🐹 BOBO Enhance
+#!author=Hey-sayiwanna[https://github.com/Hey-sayiwanna/YouTube-ChipBar-Surge]
+#!icon=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/Icons/AppIcons/Image/App/YouTube.png
+#!arguments=起播加速:IOS,精简起播:true,自动开启字幕:true,本地去广告:true,NewToYou位置:second,仅保留核心标签:false,置顶标签:Recently uploaded|最新上传,隐藏标签:Watched|已观看,隐藏末尾反馈按钮:true,隐藏左侧探索图标:false,歌词翻译:true,隐藏上传按钮:true,隐藏选段按钮:true,隐藏Shorts按钮:false,启用调试模式:false
+#!arguments-desc=1. 起播加速：IOS=开启（默认，YouTube 与 YouTube Music 都生效）；off=关闭（填 IOS 以外任何值都算关闭）。开启后起播不再经过 Maasea 的 Cloudflare 中转，由本模块在本地去广告、开后台播放与画中画。\n1b. 精简起播：true=起播时只向 YouTube 要播放信息（约 70 KB），推荐列表和评论由 App 随后加载，起播更快（默认）；false=一次要全（1～4 MB）。YouTube Music 始终一次要全。\n2. 自动开启字幕：true=进入视频默认打开原声字幕（配合双语字幕模块即为双语）；false=手动点 CC。\n3. 本地去广告：true=首页信息流、播放器广告、相关推荐与播放结束画面广告、搜索结果广告、Shorts 广告由本模块在本地删除，并开启后台播放与画中画（规则与 Maasea 一致，共用其缓存）；false=不处理。\n4. NewToYou位置：second（All 第1、New to you 第2）/ first / keep。仅保留核心标签：true 时只留 All、New to you 与置顶标签。\n5. 置顶标签 / 隐藏标签：多个关键词用竖线 | 分隔，填 off 关闭。\n6. 模块排序：越靠下优先级越高。只需两个模块：双语字幕在上，本模块在最底部；不再需要 Youtube (Music) Enhance（开着也不冲突，本模块会接管它的页面）。\n7. 歌词翻译：true=YouTube Music 歌词是日语、韩语、英语等外语时，每行下面加一行简体中文翻译（Google 翻译）；整首是中文（简体或繁体）原样不动；翻译失败就显示原歌词；false=不处理。\n8. 隐藏上传按钮：true=隐藏 YouTube 底栏中间的「+」；隐藏选段按钮：true=隐藏 YouTube Music 底栏「选段」；隐藏Shorts按钮：true=隐藏底栏 Shorts。YouTube Music 底栏的「升级」始终隐藏。\n9. 启用调试模式=true 时：把精简起播诊断信息写进 get_watch 返回数据末尾（App 会忽略），并把视频页请求的界面语言临时改为中文，用于测试请求改动是否生效；测完改回 false。
+
+[Rule]
+# 同「YouTube 首页去广告」模块：youtubei 不走 QUIC，保证请求都能被本模块处理
+AND,((DOMAIN,youtubei.googleapis.com),(PROTOCOL,UDP)),REJECT
+
+[Map Local]
+# 起播加速：YouTube（c=IOS）与 YouTube Music（c=IOS_MUSIC）的加密起播请求本地回空，App 自动改走 get_watch / player
+^https?:\/\/[\w-]+\.googlevideo\.com\/initplayback\?(?=.*[?&]c={{{起播加速}}}(?:_MUSIC)?&)(?=.*[?&]ack=) data-type=text data="" status-code=200 header="Content-Type:text/plain"
+
+[Script]
+# > YouTube 首页标签调控
+youtube.chipbar.response = type=http-response,pattern=^https:\/\/youtubei\.googleapis\.com\/youtubei\/v1\/(?:browse|next|search|guide|reel\/reel_watch_sequence)(\?.*)?$,requires-body=1,max-size=-1,binary-body-mode=1,timeout=10,engine=jsc,script-path=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/JS/YouTube/JS/JS-7/JS/YouTube-Chipbar.v12.js,argument="{\"ntyPos\":\"{{{NewToYou位置}}}\",\"coreOnly\":{{{仅保留核心标签}}},\"pinKeywords\":\"{{{置顶标签}}}\",\"hideKeywords\":\"{{{隐藏标签}}}\",\"hideFeedback\":{{{隐藏末尾反馈按钮}}},\"hideCompass\":{{{隐藏左侧探索图标}}},\"adBlock\":{{{本地去广告}}},\"blockUpload\":{{{隐藏上传按钮}}},\"blockImmersive\":{{{隐藏选段按钮}}},\"blockShorts\":{{{隐藏Shorts按钮}}},\"autoCC\":{{{自动开启字幕}}},\"slimStart\":{{{精简起播}}},\"debug\":{{{启用调试模式}}}}"
+youtube.chipbar.watch.request = type=http-request,pattern=^https:\/\/youtubei\.googleapis\.com\/youtubei\/v1\/(?:player|get_watch)(\?.*)?$,requires-body=1,max-size=262144,binary-body-mode=1,timeout=5,engine=webview,script-path=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/JS/YouTube/JS/JS-7/JS/YouTube-Chipbar.v12.js,argument="{\"ntyPos\":\"{{{NewToYou位置}}}\",\"coreOnly\":{{{仅保留核心标签}}},\"pinKeywords\":\"{{{置顶标签}}}\",\"hideKeywords\":\"{{{隐藏标签}}}\",\"hideFeedback\":{{{隐藏末尾反馈按钮}}},\"hideCompass\":{{{隐藏左侧探索图标}}},\"adBlock\":{{{本地去广告}}},\"blockUpload\":{{{隐藏上传按钮}}},\"blockImmersive\":{{{隐藏选段按钮}}},\"blockShorts\":{{{隐藏Shorts按钮}}},\"autoCC\":{{{自动开启字幕}}},\"slimStart\":{{{精简起播}}},\"debug\":{{{启用调试模式}}}}"
+youtube.chipbar.watch.response = type=http-response,pattern=^https:\/\/youtubei\.googleapis\.com\/youtubei\/v1\/(?:player|get_watch)(\?.*)?$,requires-body=1,max-size=-1,binary-body-mode=1,timeout=10,engine=jsc,script-path=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/JS/YouTube/JS/JS-7/JS/YouTube-Chipbar.v12.js,argument="{\"ntyPos\":\"{{{NewToYou位置}}}\",\"coreOnly\":{{{仅保留核心标签}}},\"pinKeywords\":\"{{{置顶标签}}}\",\"hideKeywords\":\"{{{隐藏标签}}}\",\"hideFeedback\":{{{隐藏末尾反馈按钮}}},\"hideCompass\":{{{隐藏左侧探索图标}}},\"adBlock\":{{{本地去广告}}},\"blockUpload\":{{{隐藏上传按钮}}},\"blockImmersive\":{{{隐藏选段按钮}}},\"blockShorts\":{{{隐藏Shorts按钮}}},\"autoCC\":{{{自动开启字幕}}},\"slimStart\":{{{精简起播}}},\"debug\":{{{启用调试模式}}}}"
+youtube.music.lyrics.response = type=http-response,pattern=^https:\/\/youtubei\.googleapis\.com\/youtubei\/v1\/get_panel(\?.*)?$,requires-body=1,max-size=2097152,binary-body-mode=1,timeout=10,engine=webview,script-path=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/JS/YouTube/JS/JS-7/JS/YouTube-Music-Lyrics.v9.js,argument="{\"lyricsTranslate\":{{{歌词翻译}}}}"
+
+[MITM]
+hostname = %APPEND% youtubei.googleapis.com, *.googlevideo.com
