@@ -1,0 +1,13 @@
+#!name=本地地质面板 v5
+#!desc=专业详细版（无地震）：基岩地层/年代、SRTM地形起伏与坡度坡向、表层土壤理化、周边古生物化石记录。
+#!date=2026-12-21
+#!category=🐹 BOBO面板模块
+#!author=thebestthing[https://github.com/thebestthing/zhl2012]
+#!arguments=LAT:"",LON:""
+#!arguments-desc=LAT:纬度，留空=按出口IP自动定位（例 潮州 23.66）\nLON:经度，留空=自动定位（例 116.62）\n\n参数 LAT/LON 留空=IP自动定位（走代理节点时定位会偏，请填固定坐标）。\n数据源 Macrostrat / OpenTopoData / SoilGrids / PBDB / ipwho.is，全免费无 Key。
+
+[Panel]
+本地地质 = script-name=本地地质, title="本地地质", style=info, update-interval=86400
+
+[Script]
+本地地质 = type=generic, timeout=150, script-path=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/Surge/Module/Geo-Panel/JS/Geo-Panel.v5.js, argument={{{LAT}}}|{{{LON}}}
