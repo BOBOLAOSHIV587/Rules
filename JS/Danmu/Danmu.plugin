@@ -1,0 +1,35 @@
+#!name=弹幕本地优先
+#!desc = （构建 1213-17）插件用本地网络从爱优腾芒B直取弹幕，避开机房 IP 风控（爱奇艺、优酷已知）；通过匹配来源平台，提升速度且减少请求。本地无结果时通过下方「回源地址」（选填，你自己的 danmu_api）代取。MitM 含两个虚拟域名与 B站网页域名（仅捕获开关开启时存 B站网页 cookie，不解密 B站 App 流量）；想mitm自己的弹幕api，需在「回源地址」里填同一地址。\n【简单帮助】\n1. 将 https://danmu.127.0.0.1.sslip.io 填到 SenPlayer 的弹幕源\n2. 将自建 danmu_api 填到「回源地址」（可选）
+#!date=2026-12-21
+#!category=🐹 BOBO Enhance
+#!author=buyikun[https://github.com/buyikun/myown]
+#!icon=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/JS/Danmu/JS/JS-1/IMG/Danmu.png
+
+[Argument]
+VirtBase = input,"https://danmu.127.0.0.1.sslip.io",tag=虚拟地址,desc=填进播放器的弹幕源地址。该域名解析到 127.0.0.1、后面没有服务器，请求全由插件本地答（备用域名 danmu.localtest.me）；改了这里也要把新域名加进本插件 MitM 名单
+ApiBase = input,"",tag=回源地址（选填）,desc=你自己的 danmu_api 地址：本地没中时插件替你去它那取弹幕、匹配并合并搜索结果；留空则纯本地。老用法里填的真实服务地址放这里也兼容
+MergeServer = switch,false,tag=合并回源结果（开启会变慢）,desc=搜索时把回源地址的结果一起显示（本地在前）；关闭只显示本地结果，更快；没填回源地址时此开关无作用
+IqiyiMode = select,"直连","代理","关闭",tag=爱奇艺,desc=取弹幕方式：直连走手机网络（避机房 IP 风控）；代理走下方「代理策略名」的策略组；关闭则该源不参与
+YoukuMode = select,"直连","代理","关闭",tag=优酷视频,desc=优酷对机房 IP 也有风控，建议保持直连
+TencentMode = select,"关闭","直连","代理",tag=腾讯视频,desc=默认关闭，需要时打开
+MangoMode = select,"关闭","直连","代理",tag=芒果TV,desc=默认关闭，需要时打开
+BiliMode = select,"关闭","直连","代理",tag=B站弹幕,desc=港澳台限定番剧需设为代理并填策略组名；默认关闭
+BiliCookieCapture = switch,false,tag=捕获B站Cookie,desc=默认关。打开后在 Safari 登录 bilibili.com 并打开首页，插件把网页请求里的 cookie 存到手机本地（不上传），之后 B站弹幕请求自动携带；收到捕获通知后关掉此开关即可，不解密 B站 App 流量
+ProxyPolicy = input,"",tag=代理策略名,desc=填 Loon 的策略组名称；不加默认直连
+MediaRefKey = input,"",tag=MediaRef 密钥（选填）,desc=选填。填了之后匹配逻辑：先用 mediaref.org 识别播出平台，只查那一家；识别不到再靠 TVmaze/TMDB/Bangumi 三家认平台；还认不出就五家全查。集号始终按标题匹配。密钥在 mediaref.org 申请
+TmdbToken = input,"",tag=TMDB 令牌（选填）,desc=填 TMDB 的 Read Access Token：增强播出平台自动识别。不填则用 TVmaze 与 Bangumi 查询
+DanmuLimit = input,"8000",tag=弹幕上限,desc=每集最多保留的弹幕条数，超量等间隔采样；填 0 不限制。内存参考：8000 条加工峰值约几 MB；15000 条以上峰值明显上升；30000 条或填 0 遇热门集可能多吃 10MB 以上，插件多、Loon 隧道内存已高（如 35M）的设备可能爆内存导致反复重连，建议不超过 12000
+MergeSame = switch,true,tag=合并相同弹幕,desc=一分钟内文字相同的弹幕合并为一条并显示 x N（规则同 danmu_api），默认开
+LikeBadge = switch,true,tag=弹幕点赞数,desc=给自带点赞数的弹幕缀上点赞标记（爱奇艺、芒果、B站有数据；规则同 danmu_api），默认开
+ColorMode = switch,true,tag=随机颜色,desc=白色弹幕随机上色：从颜色池抽色，另有 20% 概率走粉→蓝渐变色（按出现时间流转）；规则与颜色池同 danmu_api，默认开
+RedisRest = input,"",tag=云缓存地址（选填）,desc=Upstash Redis 的 REST 地址；与下方令牌都填了才启用云缓存（弹幕 24 小时、搜索 10 分钟、平台识别结果），多设备共享
+RedisToken = input,"",tag=云缓存令牌（选填）,desc=Upstash Redis 的读写令牌
+
+[Script]
+http-request ^https?:\/\/.+?\/api\/v2\/(search\/(episodes|anime)|match|bangumi\/.+) script-path=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/JS/Danmu/JS/JS-1/Danmu-Match.js,requires-body=true,timeout=60,argument=[{MediaRefKey},{VirtBase},{ApiBase},{MergeServer},{IqiyiMode},{YoukuMode},{TencentMode},{MangoMode},{BiliMode},{ProxyPolicy},{RedisRest},{RedisToken},{TmdbToken},{DanmuLimit},{MergeSame},{LikeBadge},{ColorMode}],tag=弹幕本地优先·匹配 1213-17
+http-request ^https?:\/\/.+?\/api\/v2\/comment\/.+ script-path=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/JS/Danmu/JS/JS-1/Danmu.js,requires-body=true,timeout=60,argument=[{MediaRefKey},{VirtBase},{ApiBase},{MergeServer},{IqiyiMode},{YoukuMode},{TencentMode},{MangoMode},{BiliMode},{ProxyPolicy},{RedisRest},{RedisToken},{TmdbToken},{DanmuLimit},{MergeSame},{LikeBadge},{ColorMode}],tag=弹幕本地优先·弹幕 1213-17
+
+http-request ^https:\/\/www\.bilibili\.com\/(\?.*)?$ script-path=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/JS/Danmu/JS/JS-1/Bili-Capture.js,timeout=10,argument=[{BiliCookieCapture}],tag=B站Cookie捕获
+
+[MITM]
+hostname = danmu.127.0.0.1.sslip.io, danmu.localtest.me, www.bilibili.com

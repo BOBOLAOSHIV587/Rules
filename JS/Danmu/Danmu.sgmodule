@@ -1,0 +1,16 @@
+#!name=弹幕本地优先
+#!desc = 本地无结果时通过「回源地址」（选填，自建 danmu_api）代取。1. 将 https://danmu.127.0.0.1.sslip.io 填到 SenPlayer 的弹幕源 2. 将自建 danmu_api 填到「回源地址」（可选）。
+#!date=2026-12-21
+#!category=🐹 BOBO Enhance
+#!author=buyikun[https://github.com/buyikun/myown]
+#!icon=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/JS/Danmu/JS/JS-1/IMG/Danmu.png
+#!arguments=VirtBase:https://danmu.127.0.0.1.sslip.io,ApiBase:,MergeServer:false,IqiyiMode:直连,YoukuMode:直连,TencentMode:关闭,MangoMode:关闭,BiliMode:关闭,BiliCookieCapture:false,ProxyPolicy:,MediaRefKey:,TmdbToken:,DanmuLimit:8000,MergeSame:true,LikeBadge:true,ColorMode:true,RedisRest:,RedisToken:
+#!arguments-desc=VirtBase (虚拟地址): 填进播放器的弹幕源地址（默认 https://danmu.127.0.0.1.sslip.io，备用 danmu.localtest.me）；改了需同步加入 MITM\nApiBase (回源地址): 自建 danmu_api 地址，留空则纯本地\nMergeServer (合并回源结果): 搜索时合并回源结果，默认 false\nIqiyiMode (爱奇艺): 直连 / 代理 / 关闭\nYoukuMode (优酷视频): 直连 / 代理 / 关闭\nTencentMode (腾讯视频): 关闭 / 直连 / 代理\nMangoMode (芒果TV): 关闭 / 直连 / 代理\nBiliMode (B站弹幕): 关闭 / 直连 / 代理\nBiliCookieCapture (捕获B站Cookie): 默认 false，捕获后关闭\nProxyPolicy (代理策略名): Surge 策略组名称，留空默认直连\nMediaRefKey (MediaRef 密钥): 选填\nTmdbToken (TMDB 令牌): 选填\nDanmuLimit (弹幕上限): 每集最多保留条数，默认 8000\nMergeSame (合并相同弹幕): 默认 true\nLikeBadge (弹幕点赞数): 默认 true\nColorMode (随机颜色): 默认 true\nRedisRest (云缓存地址): 选填\nRedisToken (云缓存令牌): 选填
+
+[Script]
+弹幕本地优先·匹配 1213-17 = type=http-request,pattern=^https?:\/\/.+?\/api\/v2\/(search\/(episodes|anime)|match|bangumi\/.+),requires-body=1,timeout=60,script-path=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/JS/Danmu/JS/JS-1/Danmu-Match.js,argument=MediaRefKey={{{MediaRefKey}}}&VirtBase={{{VirtBase}}}&ApiBase={{{ApiBase}}}&MergeServer={{{MergeServer}}}&IqiyiMode={{{IqiyiMode}}}&YoukuMode={{{YoukuMode}}}&TencentMode={{{TencentMode}}}&MangoMode={{{MangoMode}}}&BiliMode={{{BiliMode}}}&ProxyPolicy={{{ProxyPolicy}}}&RedisRest={{{RedisRest}}}&RedisToken={{{RedisToken}}}&TmdbToken={{{TmdbToken}}}&DanmuLimit={{{DanmuLimit}}}&MergeSame={{{MergeSame}}}&LikeBadge={{{LikeBadge}}}&ColorMode={{{ColorMode}}}
+弹幕本地优先·弹幕 1213-17 = type=http-request,pattern=^https?:\/\/.+?\/api\/v2\/comment\/.+ ,requires-body=1,timeout=60,script-path=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/JS/Danmu/JS/JS-1/Danmu.js,argument=MediaRefKey={{{MediaRefKey}}}&VirtBase={{{VirtBase}}}&ApiBase={{{ApiBase}}}&MergeServer={{{MergeServer}}}&IqiyiMode={{{IqiyiMode}}}&YoukuMode={{{YoukuMode}}}&TencentMode={{{TencentMode}}}&MangoMode={{{MangoMode}}}&BiliMode={{{BiliMode}}}&ProxyPolicy={{{ProxyPolicy}}}&RedisRest={{{RedisRest}}}&RedisToken={{{RedisToken}}}&TmdbToken={{{TmdbToken}}}&DanmuLimit={{{DanmuLimit}}}&MergeSame={{{MergeSame}}}&LikeBadge={{{LikeBadge}}}&ColorMode={{{ColorMode}}}
+B站Cookie捕获 = type=http-request,pattern=^https:\/\/www\.bilibili\.com\/(\?.*)?$,timeout=10,script-path=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/JS/Danmu/JS/JS-1/Bili-Capture.js,argument=BiliCookieCapture={{{BiliCookieCapture}}}
+
+[MITM]
+hostname = %APPEND% danmu.127.0.0.1.sslip.io, danmu.localtest.me, www.bilibili.com
