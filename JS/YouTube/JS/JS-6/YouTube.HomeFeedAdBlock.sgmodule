@@ -1,6 +1,6 @@
 #!name=YouTube 首页去广告
-#!desc=针对 iOS / iPadOS YouTube 首页推荐流 Sponsored / Feed 广告的独立补丁.\nv9 会解析 /youtubei/v1/browse 的 protobuf，定位 Home Feed 广告项，识别 aboutthisad / pagead / doubleclick 等广告特征，删除完整广告卡片及相邻分隔，避免残留灰框或黑框。
-#!date=2026-09-16
+#!desc=针对 iOS / iPadOS YouTube 首页推荐流 Sponsored / Feed 广告的独立补丁.
+#!date=2026-12-21
 #!category=🐹 BOBO Enhance
 #!author=Hey-sayiwanna[https://github.com/Hey-sayiwanna/YouTube-ADBlock-on-Feed]
 #!icon=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/Icons/AppIcons/Image/App/YouTube.png
