@@ -1,0 +1,19 @@
+#!name=Google CN 域名跳转
+#!desc=将 Google 中国区域名（主站、地图与翻译）重定向至国际版对应服务
+#!date=2026-12-21
+#!category=🐹 BOBO Enhance
+#!author=BOBOLAOSHIV587[https://github.com/BOBOLAOSHIV587/Rules]
+#!icon=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/Icons/AppIcons/Image/App/Google.png
+
+[URL Rewrite]
+^https?:\/\/(?:www\.)?google\.cn([/?].*)$ https://www.google.com$1 307
+^https?:\/\/(?:www\.)?google\.cn$ https://www.google.com 307
+^https?:\/\/(?:www\.)?g\.cn([/?].*)$ https://www.google.com$1 307
+^https?:\/\/(?:www\.)?g\.cn$ https://www.google.com 307
+^https?:\/\/(?:ditu|maps)\.google\.cn([/?].*)$ https://maps.google.com$1 307
+^https?:\/\/(?:ditu|maps)\.google\.cn$ https://maps.google.com 307
+^https?:\/\/translate\.google\.cn([/?].*)$ https://translate.google.com$1 307
+^https?:\/\/translate\.google\.cn$ https://translate.google.com 307
+
+[MITM]
+hostname = %APPEND% google.cn, www.google.cn, g.cn, www.g.cn, ditu.google.cn, maps.google.cn, translate.google.cn

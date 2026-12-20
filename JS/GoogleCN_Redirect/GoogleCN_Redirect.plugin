@@ -1,0 +1,19 @@
+#!name=Google CN 域名跳转
+#!desc=将 Google 中国区域名（主站、地图与翻译）重定向至国际版对应服务
+#!date=2026-12-21
+#!category=🐹 BOBO Enhance
+#!author=BOBOLAOSHIV587[https://github.com/BOBOLAOSHIV587/Rules]
+#!icon=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/Icons/AppIcons/Image/App/Google.png
+
+[Rewrite]
+request if ${url} ~= /^https?:\/\/(?:www\.)?google\.cn([/?].*)$/ as gcn then redirect(307, "https://www.google.com${gcn.1}")
+request if ${url} ~= /^https?:\/\/(?:www\.)?google\.cn$/ then redirect(307, "https://www.google.com")
+request if ${url} ~= /^https?:\/\/(?:www\.)?g\.cn([/?].*)$/ as gcn then redirect(307, "https://www.google.com${gcn.1}")
+request if ${url} ~= /^https?:\/\/(?:www\.)?g\.cn$/ then redirect(307, "https://www.google.com")
+request if ${url} ~= /^https?:\/\/(?:ditu|maps)\.google\.cn([/?].*)$/ as gcn then redirect(307, "https://maps.google.com${gcn.1}")
+request if ${url} ~= /^https?:\/\/(?:ditu|maps)\.google\.cn$/ then redirect(307, "https://maps.google.com")
+request if ${url} ~= /^https?:\/\/translate\.google\.cn([/?].*)$/ as gcn then redirect(307, "https://translate.google.com${gcn.1}")
+request if ${url} ~= /^https?:\/\/translate\.google\.cn$/ then redirect(307, "https://translate.google.com")
+
+[MITM]
+hostname = google.cn, www.google.cn, g.cn, www.g.cn, ditu.google.cn, maps.google.cn, translate.google.cn
