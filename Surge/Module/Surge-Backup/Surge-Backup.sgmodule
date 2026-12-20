@@ -1,0 +1,15 @@
+#!name=Surge 配置每日同步 GitHub
+#!desc=每天定时把当前 Surge 配置上传到你的 GitHub 私有仓库
+#!date=2026-12-21
+#!category=🐹 BOBO面板模块
+#!author=thebestthing[https://github.com/thebestthing/zhl2012]
+#!arguments=TOKEN:"",REPO:"thebestthing/muse-backup",DIR:"surge",BRANCH:"main",HOUR:"3",MINUTE:"0",SENSITIVE:"false",NOTIFY:"true",LOG:"daily",ARCHIVE:"false",SUMMARY:"true"
+#!arguments-desc=TOKEN: GitHub fine-grained token，只给目标仓库 Contents 读写（必填）；\nREPO: 仓库 owner/repo；\nDIR: 仓库内目录；\nBRANCH: 分支名；\nHOUR: 每天同步的小时 0-23；\nMINUTE: 分钟 0-59；\nSENSITIVE: true=完整配置含节点密码等敏感字段，false=打码（默认）；\nNOTIFY: true=成功也通知，false=只报失败；\nLOG: daily=每天一个日志文件，latest=只保留最新一份，off=不传日志；\nARCHIVE: true=额外按日期归档一份配置；\nSUMMARY: true=上传模块/规则摘要.\n\n每天定时把当前 Surge 配置全文、模块/规则/策略组摘要、日志摘要（事件+最近请求+流量，Surge 无日志全文导出 API）上传到你的 GitHub 私有仓库。\n手动立即同步：在 Surge 脚本列表里运行「Surge配置同步-手动」。
+
+[Script]
+Surge配置同步 = type=cron, cronexp="{{{MINUTE}}} {{{HOUR}}} * * *", wake-system=true, timeout=120, script-path=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/Surge/Module/Surge-Backup/JS/Surge-Backup.js, argument="TOKEN={{{TOKEN}}}&REPO={{{REPO}}}&DIR={{{DIR}}}&BRANCH={{{BRANCH}}}&SENSITIVE={{{SENSITIVE}}}&NOTIFY={{{NOTIFY}}}&LOG={{{LOG}}}&ARCHIVE={{{ARCHIVE}}}&SUMMARY={{{SUMMARY}}}"
+Surge配置同步-手动 = type=generic, timeout=120, script-path=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/Surge/Module/Surge-Backup/JS/Surge-Backup.js, argument="TOKEN={{{TOKEN}}}&REPO={{{REPO}}}&DIR={{{DIR}}}&BRANCH={{{BRANCH}}}&SENSITIVE={{{SENSITIVE}}}&NOTIFY={{{NOTIFY}}}&LOG={{{LOG}}}&ARCHIVE={{{ARCHIVE}}}&SUMMARY={{{SUMMARY}}}"
+Surge配置同步面板 = type=generic, timeout=10, script-path=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/Surge/Module/Surge-Backup/JS/Surge-Backup-Panel.js
+
+[Panel]
+Surge配置同步 = script-name=Surge配置同步面板, title="Surge 配置同步", content="加载中…", style=info, update-interval=3600
