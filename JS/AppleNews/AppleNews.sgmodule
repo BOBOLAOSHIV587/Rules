@@ -1,0 +1,29 @@
+#!name= Apple News双语去广告
+#!desc= 支持 Apple News（iOS / iPadOS / macOS，含普通新闻稿与 News+ 杂志）。\n主要功能：去除信息流与文章内动态广告，默认走微软翻译在原生排版内生成轻字重次级灰中英双语对照（保留超链接与首字下沉）。\n自定义：模块参数（可切换繁体中文）。
+#!date=2026-12-21
+#!category=🐹 BOBO Enhance
+#!author=Hey-sayiwanna[https://github.com/Hey-sayiwanna/Surge-Modules]
+#!icon=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/Icons/AppIcons/Image/IMG/iRingo/News.png
+#!arguments=繁体中文:0,翻译引擎:microsoft,翻译出口策略:跟随规则,译文样式:双语精排
+#!arguments-desc=1. 繁体中文：0=翻译为简体中文（默认），1=翻译为繁体中文\n2. 翻译引擎：microsoft（默认，微软 Edge 优先失败自动切谷歌）、google（谷歌优先失败自动切微软）\n3. 翻译出口策略：默认「跟随规则」（如需指定策略组如 YouTube 直接填名字，自动兼容大小写）\n4. 译文样式：双语精排（默认，中文自动缩字号配次级灰，标题不傻大黑粗）、双语原样、双语空行、仅译文
+
+[Rule]
+# 1. Apple News 核心双广告域名（iadsdk.apple.com 含 news.iadsdk.apple.com + iadcontent.apple.com）及 iAd 配套广告接口秒断
+DOMAIN-SUFFIX,iadsdk.apple.com,REJECT-NO-DROP,pre-matching
+DOMAIN,iadcontent.apple.com,REJECT-NO-DROP,pre-matching
+DOMAIN,iadmoo.apple.com,REJECT-NO-DROP,pre-matching
+DOMAIN,iadworkbench.apple.com,REJECT-NO-DROP,pre-matching
+DOMAIN-SUFFIX,iad.apple.com,REJECT-NO-DROP,pre-matching
+DOMAIN-SUFFIX,iad-apple.com,REJECT-NO-DROP,pre-matching
+DOMAIN-SUFFIX,advp.apple.com,REJECT-NO-DROP,pre-matching
+DOMAIN-SUFFIX,qwapi.com,REJECT-NO-DROP,pre-matching
+DOMAIN,qwapi.apple.com,REJECT-NO-DROP,pre-matching
+DOMAIN,banners.itunes.apple.com,REJECT-NO-DROP,pre-matching
+# 2. 阻止正文 CDN 走 QUIC，确保走 HTTP/2 由下方脚本解密翻译
+AND,((DOMAIN,c.apple.news),(PROTOCOL,QUIC)),REJECT-NO-DROP
+
+[Script]
+Apple News双语去广告 = type=http-response,pattern=^https?:\/\/c\.apple\.news\/(?:(?!AgEk)AgE[A-Za-z0-9_-]+|P\/1\/[^/?#]+\/imgfile(?:\?|$)),requires-body=1,binary-body-mode=1,max-size=131072,timeout=15,engine=webview,argument="繁体中文={{繁体中文}}&翻译引擎={{翻译引擎}}&翻译出口策略={{翻译出口策略}}&译文样式={{译文样式}}",script-path=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/JS/AppleNews/JS/AppleNews.v3.js,script-update-interval=86400
+
+[MITM]
+hostname = %APPEND% c.apple.news

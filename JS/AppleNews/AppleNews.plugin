@@ -1,0 +1,33 @@
+#!name = Apple News双语去广告
+#!desc = 支持 Apple News（iOS / iPadOS / macOS，含普通新闻稿与 News+ 杂志）。\n主要功能：去除信息流与文章内动态广告，默认走微软翻译在原生排版内生成轻字重次级灰中英双语对照（保留超链接与首字下沉）。\n自定义：模块参数（可切换繁体中文）。
+#!date=2026-12-21
+#!category=🐹 BOBO Enhance
+#!author=Hey-sayiwanna[https://github.com/Hey-sayiwanna/Surge-Modules]
+#!icon=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/Icons/AppIcons/Image/IMG/iRingo/News.png
+
+[Argument]
+trad = switch,false,tag=繁体中文,desc=开启后翻译为繁体中文（默认关闭为简体中文）
+engine = select,"microsoft","google",tag=翻译引擎,desc=microsoft（默认，微软 Edge 优先失败自动切谷歌）或 google（谷歌优先失败自动切微软）
+policy = input,"跟随规则",tag=翻译出口策略,desc=默认「跟随规则」，如需指定策略组（如 YouTube）直接填名字
+style = select,"双语精排","双语原样","双语空行","仅译文",tag=译文样式,desc=双语精排（默认，中文自动缩字号配次级灰，标题不傻大黑粗）、双语原样、双语空行、仅译文
+
+[Rule]
+# 1. Apple News 核心双广告域名及 iAd 配套广告接口秒断（全用 REJECT-NO-DROP 防降级干等）
+DOMAIN-SUFFIX,iadsdk.apple.com,REJECT-NO-DROP
+DOMAIN,iadcontent.apple.com,REJECT-NO-DROP
+DOMAIN,iadmoo.apple.com,REJECT-NO-DROP
+DOMAIN,iadworkbench.apple.com,REJECT-NO-DROP
+DOMAIN-SUFFIX,iad.apple.com,REJECT-NO-DROP
+DOMAIN-SUFFIX,iad-apple.com,REJECT-NO-DROP
+DOMAIN-SUFFIX,advp.apple.com,REJECT-NO-DROP
+DOMAIN-SUFFIX,qwapi.com,REJECT-NO-DROP
+DOMAIN,qwapi.apple.com,REJECT-NO-DROP
+DOMAIN,banners.itunes.apple.com,REJECT-NO-DROP
+# 2. 阻止正文 CDN 走 QUIC，确保走 HTTP/2 由下方脚本解密翻译
+AND,((DOMAIN,c.apple.news),(PROTOCOL,QUIC)),REJECT-NO-DROP
+
+[Script]
+http-response ^https?:\/\/c\.apple\.news\/(?:(?!AgEk)AgE[A-Za-z0-9_-]+|P\/1\/[^/?#]+\/imgfile(?:\?|$)) script-path=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/JS/AppleNews/JS/AppleNews.v3.js, requires-body=true, binary-body-mode=true, timeout=15, tag=Apple News双语去广告
+
+[MITM]
+hostname = c.apple.news
