@@ -1,0 +1,38 @@
+#!name=Spotify
+#!desc=会员配置、首页与播放页去广告，集成歌词补全和双语翻译
+#!date=2026-12-21
+#!category=🐹 BOBO Premium
+#!author=Amlabort[https://github.com/Amlabort/MY_clash],Reukix[https://github.com/Reukix/ukix],LinkPass888[https://github.com/LinkPass888/Surge]
+#!icon=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/Icons/AppIcons/Image/App/Spotify.png
+#!openUrl=https://apps.apple.com/app/id324684580
+#!arguments=Lyrics:"true",Translate:"true",TargetLanguage:"zh-CN",Ads:"true"
+#!arguments-desc=\nLyrics：启用歌词补全。\nTranslate：启用歌词翻译。\nTargetLanguage：翻译目标语言，默认 zh-CN。\nAds：启用去广告。\n歌词优先用网易云/QQ音乐现成简中翻译（按时间轴对齐），其次 Google/备用机翻；\n无官方歌词时按歌名、歌手（含艺人别名）、时长评分匹配，依次用网易云、QQ音乐、酷狗、LRCLIB 补全，源间串行兜底控制内存。\n更新后请停用其他 Spotify 歌词/去广告模块，避免重复处理同一接口。\n基于 Reukix/ukix（MIT）优化。
+
+[Rule]
+AND,((DOMAIN-SUFFIX, spotify.com), (PROTOCOL, QUIC)),REJECT
+DOMAIN,aet.spotify.com,REJECT
+DOMAIN,adeventtracker.spotify.com,REJECT
+
+[Header Rewrite]
+http-request ^https:\/\/(?:[A-Za-z0-9-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/(?:user-customization-service\/v1\/customize|nebula\/v1\/configuration\/attributes|remote-config-resolver\/v3\/configuration)\/?(?:\?[^#]*)?$ header-del if-none-match
+
+[URL Rewrite]
+^https:\/\/(?:[A-Za-z0-9-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/pendragon - reject
+^https:\/\/(?:[A-Za-z0-9-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/pam-view-service\/ - reject
+^https:\/\/.*37i9dQZF1EYkqdzj48dyYq - reject
+
+[Map Local]
+^https:\/\/(?:[A-Za-z0-9-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/gabo-receiver-service data-type=text data="" status-code=200 header="Cache-Control:no-cache|Content-Length:0"
+
+[Script]
+Spotify-Ads = type=http-response,pattern=^https:\/\/(?:[A-Za-z0-9-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/ads\/v[0-9]+\/ads\/?(?:\?[^#]*)?$,requires-body=1,max-size=1048576,timeout=5,script-update-interval=86400,script-path=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/JS/Spotify/JS/JS-6/JS/Spotify-Ads.js,argument=Ads={{{Ads}}}
+Spotify-Home = type=http-response,pattern=^https:\/\/(?:[A-Za-z0-9-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/casita\/v1\/home\/default\/?(?:\?[^#]*)?$,requires-body=1,binary-body-mode=1,max-size=2097152,timeout=5,script-update-interval=86400,script-path=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/JS/Spotify/JS/JS-6/JS/Spotify-Home.js,argument=Ads={{{Ads}}}
+Spotify-Search = type=http-response,pattern=^https:\/\/(?:[A-Za-z0-9-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/browsita\/v[0-9]+\/browse,requires-body=1,binary-body-mode=1,max-size=2097152,timeout=5,script-update-interval=86400,script-path=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/JS/Spotify/JS/JS-6/JS/Spotify-Search.js,argument=Ads={{{Ads}}}
+Spotify-Scroll = type=http-response,pattern=^https:\/\/(?:[A-Za-z0-9-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/scrollsita\/v[0-9]+\/scroll\/spotify:[^?#]+(?:\?[^#]*)?$,requires-body=true,binary-body-mode=true,max-size=1048576,timeout=10,script-update-interval=86400,script-path=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/JS/Spotify/JS/JS-6/JS/Spotify-Lyrics.js,argument=Lyrics={{{Lyrics}}}&Translate={{{Translate}}}&TargetLanguage={{{TargetLanguage}}}
+Spotify-Lyrics = type=http-response,pattern=^https:\/\/(?:[A-Za-z0-9-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/color-lyrics\/v2\/track\/[A-Za-z0-9]{22}(?:\/image\/[^/?#]+)?\/?(?:\?[^#]*)?$,requires-body=true,binary-body-mode=true,max-size=1048576,timeout=20,script-update-interval=86400,script-path=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/JS/Spotify/JS/JS-6/JS/Spotify-Lyrics.js,argument=Lyrics={{{Lyrics}}}&Translate={{{Translate}}}&TargetLanguage={{{TargetLanguage}}}
+Spotify-Lyrics-Metadata = type=http-response,pattern=^https:\/\/(?:[A-Za-z0-9-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/(?:extended-metadata\/v0\/extended-metadata|metadata\/4\/track\/[a-fA-F0-9]{32})(?:\?[^#]*)?$,requires-body=true,binary-body-mode=true,max-size=2097152,timeout=5,script-update-interval=86400,script-path=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/JS/Spotify/JS/JS-6/JS/Spotify-Lyrics.js,argument=Lyrics={{{Lyrics}}}&Translate={{{Translate}}}&TargetLanguage={{{TargetLanguage}}}
+Spotify-Lyrics-Playback = type=http-response,pattern=^https:\/\/(?:[A-Za-z0-9-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/connect-state\/v1\/devices\/[^/?#]+\/?(?:\?[^#]*)?$,requires-body=true,binary-body-mode=true,max-size=2097152,timeout=5,script-update-interval=86400,script-path=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/JS/Spotify/JS/JS-6/JS/Spotify-Lyrics.js,argument=Lyrics={{{Lyrics}}}&Translate={{{Translate}}}&TargetLanguage={{{TargetLanguage}}}
+Spotify-Proto = type=http-response,pattern=^https:\/\/(?:[A-Za-z0-9-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/(?:bootstrap\/v1\/bootstrap|user-customization-service\/v1\/customize|nebula\/v1\/configuration\/attributes|remote-config-resolver\/v3\/configuration)\/?(?:\?[^#]*)?$,requires-body=1,binary-body-mode=1,max-size=2097152,timeout=5,script-update-interval=86400,script-path=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/JS/Spotify/JS/JS-4/JS/Spotify-Proto.js
+
+[MITM]
+hostname = %APPEND% spclient.wg.spotify.com, *spclient.spotify.com, *-spclient.wg.spotify.com

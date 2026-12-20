@@ -1,0 +1,37 @@
+#!name=Spotify
+#!desc=会员配置、首页与播放页去广告，集成歌词补全和双语翻译
+#!date=2026-12-21
+#!category=🐹 BOBO Premium
+#!author=Amlabort[https://github.com/Amlabort/MY_clash],Reukix[https://github.com/Reukix/ukix],LinkPass888[https://github.com/LinkPass888/Surge]
+#!icon=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/Icons/AppIcons/Image/App/Spotify.png
+#!openUrl=https://apps.apple.com/app/id324684580
+
+[Argument]
+Lyrics = switch,true,tag=歌词补全,desc=启用歌词补全
+Translate = switch,true,tag=歌词翻译,desc=启用歌词翻译
+TargetLanguage = input,"zh-CN",tag=翻译目标语言,desc=翻译目标语言，默认 zh-CN
+Ads = switch,true,tag=去广告,desc=启用去广告
+
+[Rule]
+AND,((DOMAIN-SUFFIX,spotify.com),(PROTOCOL,QUIC)),REJECT
+DOMAIN,aet.spotify.com,REJECT
+DOMAIN,adeventtracker.spotify.com,REJECT
+
+[Rewrite]
+^https:\/\/(?:[A-Za-z0-9-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/pendragon - reject-dict
+^https:\/\/(?:[A-Za-z0-9-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/pam-view-service\/ - reject-dict
+^https:\/\/.*37i9dQZF1EYkqdzj48dyYq - reject-dict
+^https:\/\/(?:[A-Za-z0-9-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/gabo-receiver-service - reject-200
+
+[Script]
+response if ${url} ~= /^https:\/\/(?:[A-Za-z0-9-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/ads\/v[0-9]+\/ads\/?(?:\?[^#]*)?$/ then script("https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/JS/Spotify/JS/JS-6/JS/Spotify-Ads.js", {${Ads}}) with requires_body=true, timeout=5, tag="Spotify-Ads"
+response if ${url} ~= /^https:\/\/(?:[A-Za-z0-9-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/casita\/v1\/home\/default\/?(?:\?[^#]*)?$/ then script("https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/JS/Spotify/JS/JS-6/JS/Spotify-Home.js", {${Ads}}) with requires_body=true, binary_body_mode=true, timeout=5, tag="Spotify-Home"
+response if ${url} ~= /^https:\/\/(?:[A-Za-z0-9-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/browsita\/v[0-9]+\/browse/ then script("https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/JS/Spotify/JS/JS-6/JS/Spotify-Search.js", {${Ads}}) with requires_body=true, binary_body_mode=true, timeout=5, tag="Spotify-Search"
+response if ${url} ~= /^https:\/\/(?:[A-Za-z0-9-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/scrollsita\/v[0-9]+\/scroll\/spotify:[^?#]+(?:\?[^#]*)?$/ then script("https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/JS/Spotify/JS/JS-6/JS/Spotify-Lyrics.js", {${Lyrics}, ${Translate}, ${TargetLanguage}}) with requires_body=true, binary_body_mode=true, timeout=10, tag="Spotify-Scroll"
+response if ${url} ~= /^https:\/\/(?:[A-Za-z0-9-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/color-lyrics\/v2\/track\/[A-Za-z0-9]{22}(?:\/image\/[^/?#]+)?\/?(?:\?[^#]*)?$/ then script("https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/JS/Spotify/JS/JS-6/JS/Spotify-Lyrics.js", {${Lyrics}, ${Translate}, ${TargetLanguage}}) with requires_body=true, binary_body_mode=true, timeout=20, tag="Spotify-Lyrics"
+response if ${url} ~= /^https:\/\/(?:[A-Za-z0-9-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/(?:extended-metadata\/v0\/extended-metadata|metadata\/4\/track\/[a-fA-F0-9]{32})(?:\?[^#]*)?$/ then script("https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/JS/Spotify/JS/JS-6/JS/Spotify-Lyrics.js", {${Lyrics}, ${Translate}, ${TargetLanguage}}) with requires_body=true, binary_body_mode=true, timeout=5, tag="Spotify-Lyrics-Metadata"
+response if ${url} ~= /^https:\/\/(?:[A-Za-z0-9-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/connect-state\/v1\/devices\/[^/?#]+\/?(?:\?[^#]*)?$/ then script("https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/JS/Spotify/JS/JS-6/JS/Spotify-Lyrics.js", {${Lyrics}, ${Translate}, ${TargetLanguage}}) with requires_body=true, binary_body_mode=true, timeout=5, tag="Spotify-Lyrics-Playback"
+response if ${url} ~= /^https:\/\/(?:[A-Za-z0-9-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/(?:bootstrap\/v1\/bootstrap|user-customization-service\/v1\/customize|nebula\/v1\/configuration\/attributes|remote-config-resolver\/v3\/configuration)\/?(?:\?[^#]*)?$/ then script("https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/JS/Spotify/JS/JS-4/JS/Spotify-Proto.js") with requires_body=true, binary_body_mode=true, timeout=5, tag="Spotify-Proto"
+
+[MITM]
+hostname = spclient.wg.spotify.com, *spclient.spotify.com, *-spclient.wg.spotify.com

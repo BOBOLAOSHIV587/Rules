@@ -1,0 +1,51 @@
+#!name=Spotify
+#!desc=解锁Premium,音质不能设置为超高.\n登录后再打开脚本,重启app等待脚本生效.
+#!date=2026-12-21
+#!category=🐹 BOBO Premium
+#!author=Amlabort[https://github.com/Amlabort/MY_clash],Reukix[https://github.com/Reukix/ukix],YuTalk[https://github.com/YuTalk/tool]
+#!icon=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/Icons/AppIcons/Image/App/Spotify.png
+#!openUrl=https://apps.apple.com/app/id324684580
+
+[Argument]
+lyricTranslate = switch,true,type=boolean,tag=歌词翻译,desc=双语原文在上译文在下，统一全部翻译成中文；关掉则不翻译
+vendor = select,"谷歌翻译","微软翻译","百度翻译",type=string,tag=翻译来源,desc=谷歌免费免密钥；微软/百度需在下方填密钥，缺了弹通知提醒并自动回退谷歌翻译
+logLevel = select,"只弹报错","报错加来源","全部",type=string,tag=日志等级,desc=默认只弹报错
+msKey = input,"",type=string,tag=微软翻译密钥,desc=选微软翻译时必填
+msRegion = input,"",type=string,tag=微软翻译地区,desc=选微软翻译时必填，如 eastasia
+appid = input,"",type=string,tag=百度翻译 appid,desc=选百度翻译时必填
+securityKey = input,"",type=string,tag=百度翻译密钥,desc=选百度翻译时必填
+
+[Rule]
+AND,((DOMAIN-SUFFIX,spotify.com),(PROTOCOL,QUIC)),REJECT
+DOMAIN,aet.spotify.com,REJECT
+DOMAIN,ads.spotify.com,REJECT
+DOMAIN,ads-fa.spotify.com,REJECT
+DOMAIN,adeventtracker.spotify.com,REJECT
+DOMAIN,adstats.spotify.com,REJECT
+DOMAIN,analytics.spotify.com,REJECT
+DOMAIN,tracking.spotify.com,REJECT
+DOMAIN,log.spotify.com,REJECT
+DOMAIN,sponsored-recommendations.spotify.com,REJECT
+DOMAIN,redirect.spotify.net,REJECT
+
+[Rewrite]
+^https:\/\/(?:[A-Za-z0-9-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/(?:user-customization-service\/v1\/customize|nebula\/v1\/configuration\/attributes|remote-config-resolver\/v3\/configuration)\/?(?:\?[^#]*)?$ header-del if-none-match
+^https:\/\/(?:[A-Za-z0-9-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/pendragon reject-dict
+request if ${url} ~= /^https:\/\/(?:[A-Za-z0-9-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/watch-feed-entrypoints\/v\d+\/discovery-from-seed/ then reject_dict(200)
+request if ${url} ~= /^https:\/\/(?:[A-Za-z0-9-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/pam-view-service\// then reject_dict(200)
+request if ${url} ~= /37i9dQZF1EYkqdzj48dyYq/ then reject_dict(200)
+^https:\/\/(?:[A-Za-z0-9-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/gabo-receiver-service reject-200
+
+[Script]
+# > Spotify解锁Premium
+response if ${url} ~= /^https:\/\/(?:[A-Za-z0-9-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/casita\/v1\/home\/default\/?(?:\?[^#]*)?$/i then script("https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/JS/Spotify/JS/JS-7/JS/Spotify-Home-Hide.js") with requires_body=true, binary_body_mode=true, timeout=10, tag="Spotify首页去广告"
+http-response ^https:\/\/(spclient\.wg\.spotify\.com|.*-spclient\.spotify\.com(:443)?)\/browsita\/v.\/browse script-path=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/JS/Spotify/JS/JS-3/JS/Spotify-NoSearchAd.js, requires-body=true, binary-body-mode=true, timeout=5, tag=Spotify-NoSearchAd
+http-response ^https:\/\/(?:[A-Za-z0-9-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/(?:bootstrap\/v1\/bootstrap|user-customization-service\/v1\/customize)\/?(?:\?[^#]*)?$ script-path=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/JS/Spotify/JS/JS-4/JS/Spotify-Proto.js, requires-body=true, binary-body-mode=true, timeout=5, tag=Spotify-Proto
+http-response ^https:\/\/(?:[A-Za-z0-9-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/(?:nebula\/v1\/configuration\/attributes|remote-config-resolver\/v3\/configuration)\/?(?:\?[^#]*)?$ script-path=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/JS/Spotify/JS/JS-4/JS/Spotify-Proto.js, requires-body=true, binary-body-mode=true, timeout=5, tag=Spotify-Proto
+
+http-response ^https:\/\/(?:[A-Za-z0-9-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/scrollsita\/v1\/scroll\/spotify:track:[A-Za-z0-9]{22} script-path=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/JS/Spotify/JS/JS-7/JS/Spotify-Scroll-Ad.js, requires-body=true, binary-body-mode=true, timeout=10, tag=Spotify播放页去广告
+
+response if ${url} ~= /^https:\/\/(?:[A-Za-z0-9-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/color-lyrics\/v2\/track\//i then script("https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/JS/Spotify/JS/JS-7/JS/Spotify-Lyric-External.js", {${lyricTranslate}, ${vendor}, ${logLevel}, ${msKey}, ${msRegion}, ${appid}, ${securityKey}}) with requires_body=true, binary_body_mode=true, timeout=30, tag="Spotify歌词翻译"
+
+[MITM]
+hostname = spclient.wg.spotify.com, *spclient.spotify.com, *-spclient.wg.spotify.com

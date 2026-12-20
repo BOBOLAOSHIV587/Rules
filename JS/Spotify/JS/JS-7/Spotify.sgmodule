@@ -1,0 +1,35 @@
+#!name=Spotify
+#!desc=解锁Premium,音质不能设置为超高.\n登录后再打开脚本,重启app等待脚本生效.
+#!date=2026-12-21
+#!category=🐹 BOBO Premium
+#!author=Amlabort[https://github.com/Amlabort/MY_clash],Reukix[https://github.com/Reukix/ukix],YuTalk[https://github.com/YuTalk/tool]
+#!icon=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/Icons/AppIcons/Image/App/Spotify.png
+#!openUrl=https://apps.apple.com/app/id324684580
+#!arguments=lyricTranslate:true,vendor:谷歌翻译,logLevel:只弹报错,msKey:,msRegion:,appid:,securityKey:
+#!arguments-desc=歌词翻译 (lyricTranslate): 双语原文在上译文在下，统一全部翻译成中文；关掉则不翻译\n翻译来源 (vendor): 谷歌翻译 / 微软翻译 / 百度翻译（谷歌免费免密钥；微软/百度需填密钥，缺了弹通知提醒并自动回退谷歌翻译）\n日志等级 (logLevel): 只弹报错 / 报错加来源 / 全部（默认只弹报错）\n微软翻译密钥 (msKey): 选微软翻译时必填\n微软翻译地区 (msRegion): 选微软翻译时必填，如 eastasia\n百度翻译 appid (appid): 选百度翻译时必填\n百度翻译密钥 (securityKey): 选百度翻译时必填
+
+[Rule]
+AND,((DOMAIN-SUFFIX, spotify.com), (PROTOCOL, QUIC)),REJECT
+DOMAIN,aet.spotify.com,REJECT
+DOMAIN,adeventtracker.spotify.com,REJECT
+
+[Header Rewrite]
+header-del ^https:\/\/(?:[A-Za-z0-9-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/(?:user-customization-service\/v1\/customize|nebula\/v1\/configuration\/attributes|remote-config-resolver\/v3\/configuration)\/?(?:\?[^#]*)?$ if-none-match
+
+[Map Local]
+^https:\/\/(?:[A-Za-z0-9-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/pendragon data="{}" status-code=200
+^https:\/\/(?:[A-Za-z0-9-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/watch-feed-entrypoints\/v\d+\/discovery-from-seed data="{}" status-code=200
+^https:\/\/(?:[A-Za-z0-9-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/pam-view-service\/ data="{}" status-code=200
+37i9dQZF1EYkqdzj48dyYq data="{}" status-code=200
+^https:\/\/(?:[A-Za-z0-9-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/gabo-receiver-service data="" status-code=200
+
+[Script]
+Spotify首页去广告 = type=http-response,pattern=^https:\/\/(?:[A-Za-z0-9-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/casita\/v1\/home\/default\/?(?:\?[^#]*)?$,requires-body=1,binary-body-mode=1,timeout=10,script-path=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/JS/Spotify/JS/JS-7/JS/Spotify-Home-Hide.js
+Spotify-NoSearchAd = type=http-response,pattern=^https:\/\/(spclient\.wg\.spotify\.com|.*-spclient\.spotify\.com(:443)?)\/browsita\/v.\/browse,requires-body=1,binary-body-mode=1,timeout=5,script-path=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/JS/Spotify/JS/JS-3/JS/Spotify-NoSearchAd.js
+Spotify-Proto-1 = type=http-response,pattern=^https:\/\/(?:[A-Za-z0-9-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/(?:bootstrap\/v1\/bootstrap|user-customization-service\/v1\/customize)\/?(?:\?[^#]*)?$,requires-body=1,binary-body-mode=1,timeout=5,script-path=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/JS/Spotify/JS/JS-4/JS/Spotify-Proto.js
+Spotify-Proto-2 = type=http-response,pattern=^https:\/\/(?:[A-Za-z0-9-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/(?:nebula\/v1\/configuration\/attributes|remote-config-resolver\/v3\/configuration)\/?(?:\?[^#]*)?$,requires-body=1,binary-body-mode=1,timeout=5,script-path=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/JS/Spotify/JS/JS-4/JS/Spotify-Proto.js
+Spotify播放页去广告 = type=http-response,pattern=^https:\/\/(?:[A-Za-z0-9-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/scrollsita\/v1\/scroll\/spotify:track:[A-Za-z0-9]{22},requires-body=1,binary-body-mode=1,timeout=10,script-path=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/JS/Spotify/JS/JS-7/JS/Spotify-Scroll-Ad.js
+Spotify歌词翻译 = type=http-response,pattern=^https:\/\/(?:[A-Za-z0-9-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/color-lyrics\/v2\/track\/,requires-body=1,binary-body-mode=1,timeout=30,script-path=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/JS/Spotify/JS/JS-7/JS/Spotify-Lyric-External.js,argument=lyricTranslate={{{lyricTranslate}}}&vendor={{{vendor}}}&logLevel={{{logLevel}}}&msKey={{{msKey}}}&msRegion={{{msRegion}}}&appid={{{appid}}}&securityKey={{{securityKey}}}
+
+[MITM]
+hostname = %APPEND% *-spclient.spotify.com, spclient.wg.spotify.com
