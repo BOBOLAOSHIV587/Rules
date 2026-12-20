@@ -1,0 +1,15 @@
+#!name=海角社区解锁会员视频
+#!desc=海角社区解锁会员视频
+#!date=2026-12-21
+#!category=🐹 BOBO Premium
+#!author=baby[https://github.com/Yu9191/Rewrite],CodeApe-Xiaoyin[https://github.com/CodeApe-Xiaoyin/loon-plugins]
+#!icon=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/Icons/AppIcons/Image/App/HaiJiaoSheQu.png
+#!openUrl=https://haijiao.com
+
+[Script]
+# > 海角社区解锁会员视频
+http-response ^https?:\/\/(www\.)?haijiao\.com\/api\/(banner\/banner_list|attachment|topic\/\d+) script-path=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/JS/HaiJiao/JS/JS-4/HaiJiao.js, requires-body=true, timeout=20, tag=海角API
+http-response ^https?:\/\/ts\d+\.hj\d+\.top\/.*\.m3u8$ script-path=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/JS/HaiJiao/JS/JS-4/HaiJiao.js, requires-body=true, timeout=20, tag=海角m3u8
+
+[MITM]
+hostname = haijiao.com, www.haijiao.com, *.hj260302818.top
