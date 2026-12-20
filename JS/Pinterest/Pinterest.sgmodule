@@ -1,0 +1,17 @@
+#!name= Pinterest 去广告
+#!desc= 过滤推广 Pin ＋ 去掉「为你的图板推荐的更多点子」推荐栏（主页流/搜索页）。
+#!date=2026-12-21
+#!category=🐹 BOBO AD
+#!author=thebestthing[https://github.com/thebestthing/zhl2012],sontt9[https://github.com/sontt9/CoSN],SysAdminDoc[https://github.com/SysAdminDoc/HushPinterest]
+#!icon=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/Icons/AppIcons/Image/App/Pinterest.png
+
+[Script]
+# > Pinterest 去广告
+Pinterest-Home = type=http-response, pattern=^https:\/\/api\.pinterest\.com\/v3\/feeds\/home\/(?:\?|$), requires-body=1, max-size=0, script-path=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/JS/Pinterest/JS/Pinterest-Ads.js, timeout=10
+Pinterest-Search = type=http-response, pattern=^https:\/\/api\.pinterest\.com\/v3\/search\/tab\/(?:\?|$), requires-body=1, max-size=0, script-path=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/JS/Pinterest/JS/Pinterest-Ads.js, timeout=10
+Pinterest-Board-Ideas = type=http-response, pattern=^https:\/\/api\.pinterest\.com\/v3\/boards\/[^/]+\/ideas\/feed\/(?:\?|$), requires-body=1, max-size=0, script-path=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/JS/Pinterest/JS/Pinterest-Ads.js, timeout=10
+Pinterest-Related = type=http-response, pattern=^https:\/\/api\.pinterest\.com\/v3\/pins\/[^/]+\/related\/modules\/(?:\?|$), requires-body=1, max-size=0, script-path=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/JS/Pinterest/JS/Pinterest-Ads.js, timeout=10
+Pinterest-Shuffles = type=http-response, pattern=^https:\/\/api\.pinterest\.com\/v3\/users\/me\/shuffles\/(?:\?|$), requires-body=1, max-size=0, script-path=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/JS/Pinterest/JS/Pinterest-Ads.js, timeout=10
+
+[MITM]
+hostname = %APPEND% api.pinterest.com

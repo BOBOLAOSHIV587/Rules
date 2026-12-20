@@ -1,0 +1,17 @@
+#!name= Pinterest 去广告
+#!desc= 过滤推广 Pin ＋ 去掉「为你的图板推荐的更多点子」推荐栏（主页流/搜索页）。
+#!date=2026-12-21
+#!category=🐹 BOBO AD
+#!author=thebestthing[https://github.com/thebestthing/zhl2012],sontt9[https://github.com/sontt9/CoSN],SysAdminDoc[https://github.com/SysAdminDoc/HushPinterest]
+#!icon=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/Icons/AppIcons/Image/App/Pinterest.png
+
+[Script]
+# > Pinterest 去广告
+response if ${url} ~= /^https:\/\/api\.pinterest\.com\/v3\/feeds\/home\/(?:\?|$)/i then script("https://raw.githubusercontent.com/thebestthing/zhl2012/main/pinterest-ads.js?v=2") with tag="Pinterest-Home", timeout=10, requires_body=true
+response if ${url} ~= /^https:\/\/api\.pinterest\.com\/v3\/search\/tab\/(?:\?|$)/i then script("https://raw.githubusercontent.com/thebestthing/zhl2012/main/pinterest-ads.js?v=2") with tag="Pinterest-Search", timeout=10, requires_body=true
+response if ${url} ~= /^https:\/\/api\.pinterest\.com\/v3\/boards\/[^\/]+\/ideas\/feed\/(?:\?|$)/i then script("https://raw.githubusercontent.com/thebestthing/zhl2012/main/pinterest-ads.js?v=2") with tag="Pinterest-Board-Ideas", timeout=10, requires_body=true
+response if ${url} ~= /^https:\/\/api\.pinterest\.com\/v3\/pins\/[^\/]+\/related\/modules\/(?:\?|$)/i then script("https://raw.githubusercontent.com/thebestthing/zhl2012/main/pinterest-ads.js?v=2") with tag="Pinterest-Related", timeout=10, requires_body=true
+response if ${url} ~= /^https:\/\/api\.pinterest\.com\/v3\/users\/me\/shuffles\/(?:\?|$)/i then script("https://raw.githubusercontent.com/thebestthing/zhl2012/main/pinterest-ads.js?v=2") with tag="Pinterest-Shuffles", timeout=10, requires_body=true
+
+[MITM]
+hostname = api.pinterest.com
