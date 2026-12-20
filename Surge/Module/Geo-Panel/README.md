@@ -4,12 +4,12 @@
 
 
 
-<div align="center"><img src="https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/Surge/Module/Geo-Panel/JS/IMG/Geo-Panel.v4.png" width="400"></div>
+<div align="center"><img src="https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/Surge/Module/Geo-Panel/JS/IMG/Geo-Panel.v4.PNG" width="400"></div>
 
 <h4 align="center">Geo-Panel.v4</h4>
 
 
-<div align="center"><img src="https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/Surge/Module/Geo-Panel/JS/IMG/Geo-Panel.v5.png" width="400"></div>
+<div align="center"><img src="https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/Surge/Module/Geo-Panel/JS/IMG/Geo-Panel.v5.PNG" width="400"></div>
 
 <h4 align="center">Geo-Panel.v5</h4>
 
