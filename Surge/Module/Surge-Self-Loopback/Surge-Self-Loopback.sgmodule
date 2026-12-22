@@ -1,0 +1,62 @@
+#!name=𝓦𝓖𝓛𝓸𝓸𝓹𝓫𝓪𝓬𝓴
+#!desc=在本机用两条 WireGuard 隧道（127.0.0.1 互连）把 10.7.0.1 回环到设备自身服务，无需 VPS、不额外开 VPN。\n参数可留空用默认值。\n装上后还需在「配置」中添加 [Proxy] 两行与 [Rule] 一条（见下方注释）。
+#!date=2026-12-22
+#!category=🐹 BOBO面板模块
+#!author=Hellow2026[https://github.com/Hellow2026/Network]
+#!requirement=CORE_VERSION>=25
+#!arguments=private_key_a:E4Hby2MXW4CQvqPzmaWewQrUPfZoIkbJGvDfryuiI3E=, public_key_a:8khs96UiV6i3b5nTmS9tcrq9jZI4Q3GIPR3ppOjlOlY=, private_key_b:c4L98LKpdqhXXv92s6nfxnkLykwlBXlZQLWO2wxlY38=, public_key_b:/PxRqNYiJTsphUrpIC9FO3n5l1uIsfb0/ryLy7nN/zs=, self_ip_a:"10.204.73.1", self_ip_b:"10.7.0.1", listen_port_a:"35481", listen_port_b:"35482", mtu:"1280", script_url:"https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/Surge/Module/Surge-Self-Loopback/JS/Surge-Self-Loopback-Check.js"
+#!arguments-desc=（可选参数，留空即用默认值）private_key_a = A 端私钥（Base64，X25519，默认=内置密钥）。\npublic_key_a = A 端公钥（供 B 端 peer 使用，默认=内置公钥）。\nprivate_key_b = B 端私钥。\npublic_key_b = B 端公钥（供 A 端 peer 使用）。\nself_ip_a = A 端隧道内 IP（默认 10.204.73.1）。\nself_ip_b = B 端隧道内 IP，回环目标地址（默认 10.7.0.1）。\nlisten_port_a = A 端本地 UDP 监听端口（默认 35481）。\nlisten_port_b = B 端本地 UDP 监听端口（默认 35482）。\nmtu = 两条隧道的 MTU（默认 1280）。\nscript_url = 检查脚本的远程 URL（需是你能访问的 raw 链接，脚本本身不含私钥，可安全托管）。\n\n注意：替换 private_key 时需同时把对应的 public_key 改为该私钥推导出的公钥（Surge 不会自动推导）。
+
+
+# [Proxy]
+# 请在「配置」中添加以下内容（Surge 模块不能定义 [Proxy]，必须手工加）：
+# LocalLoop-A = wireguard, section-name=local-loop-a
+# LocalLoop-B = wireguard, section-name=local-loop-b
+
+# [Rule]              ← 放第一条
+# IP-CIDR,10.7.0.1/32,LocalLoop-A,no-resolve        ← 固定为 10.7.0.1（不要随 self_ip_b 改）
+
+[General]
+# 让 10.7.0.1 的流量进入 Surge 的 TUN 虚拟网卡（%APPEND% 只追加，不改已有路由）
+tun-included-routes = %APPEND% {{{self_ip_b}}}/32
+
+
+[Panel]
+# 信息面板：模块 -> 详情 -> 信息，点击「检查」按钮按组显示状态
+同机回环状态 = title="同机回环状态",content="点击右上角检查，正常只显示一行摘要",style=info,script-name=同机回环检查,update-interval=60
+
+
+[Script]
+# 检查脚本：调用 Surge 自身 HTTP API 读取当前配置，正常只给一行摘要，异常才列出失败项
+同机回环检查 = type=generic,script-path={{{script_url}}},script-update-interval=86400,timeout=15
+
+
+[WireGuard local-loop-a]
+# 以下是隧道本身（模块提供 [WireGuard] 段，同名段会覆盖 profile 里的同名段）
+# A 端：默认 10.204.73.1，监听 UDP 35481；对端是 B 端 127.0.0.1:35482
+private-key = {{{private_key_a}}}
+self-ip = {{{self_ip_a}}}
+mtu = {{{mtu}}}
+listen-port = {{{listen_port_a}}}
+
+# 允许对端经隧道主动连入本设备（iOS 6.0.0+）
+allow-peer-access = true
+
+# public-key = B 端公钥 {{{public_key_b}}}；allowed-ips = B 端地址
+peer = (public-key = {{{public_key_b}}}, allowed-ips = {{{self_ip_b}}}/32, endpoint = 127.0.0.1:{{{listen_port_b}}}, keepalive = 25)
+
+
+[WireGuard local-loop-b]
+# B 端：默认 10.7.0.1（被回环的目标地址），监听 UDP 35482；对端是 A 端 127.0.0.1:35481
+private-key = {{{private_key_b}}}
+self-ip = {{{self_ip_b}}}
+mtu = {{{mtu}}}
+listen-port = {{{listen_port_b}}}
+
+# 允许对端经隧道主动连入本设备（iOS 6.0.0+）
+allow-peer-access = true
+
+# 1-65535 全端口透传（iOS 6.1.0+）：对端发来的任意端口流量原样交给系统网络栈
+peer-passthrough-ports = 1-65535
+# public-key = A 端公钥 {{{public_key_a}}}；allowed-ips = A 端地址
+peer = (public-key = {{{public_key_a}}}, allowed-ips = {{{self_ip_a}}}/32, endpoint = 127.0.0.1:{{{listen_port_a}}}, keepalive = 25)
