@@ -1,0 +1,19 @@
+#!name=Surge域名规则采集器
+#!desc=本地采集命中域名并生成分流规则候选：按 60 秒合并同一域名的命中次数，提供管理页面查看与导出。\n无法覆盖 IP 直连、预匹配或更早终结的规则，采集规则需放在普通规则最前，不会自动写入配置。
+#!category=🐹 BOBO面板模块
+#!author=zhiaon[https://github.com/zhiaon/Modules]
+
+[Rule]
+SCRIPT,DC采集,DIRECT
+DOMAIN,domain-collector.invalid,DIRECT
+
+[Script]
+DC采集 = type=rule, script-path=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/Surge/Module/DomainCollector/JS/Domain-Collector.js, script-update-interval=86400, timeout=1, engine=jsc
+DC管理 = type=http-request, pattern=^http:\/\/domain-collector\.invalid(?:\/[^#]*)?$, script-path=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/Surge/Module/DomainCollector/JS/Domain-Collector-Manager.js, script-update-interval=86400, requires-body=true, max-size=131072, timeout=10, engine=jsc
+DC本机授权 = type=generic, script-path=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/Surge/Module/DomainCollector/JS/Domain-Collector-Panel.js, script-update-interval=86400, timeout=5, engine=webview
+
+[Panel]
+DC本机管理 = title="Surge域名规则采集器",content="尚未开始 · 刷新查看采集摘要\n刷新后点通知进入管理页",style=info,script-name=DC本机授权,update-interval=300
+
+[Host]
+domain-collector.invalid = 127.0.0.1
