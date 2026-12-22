@@ -1,0 +1,12 @@
+#!name=ChatGPT 状态面板
+#!desc=面板实时显示当前出口节点的 ChatGPT 可用性：地区、节点、IP、延迟，以及网页/会话/接口三项探测结果，并给出可直接照做的建议。图标随状态变色。
+#!category=🐹 BOBO面板模块
+#!author=zhiaon[https://github.com/zhiaon/Modules]
+#!arguments=标题:ChatGPT 状态,刷新间隔:300,显示IP:true,显示节点:true,精简模式:false,图标风格:GPT
+#!arguments-desc=【标题】\n功能说明：面板卡片顶部显示的标题文字。\n配置方法：填任意文字，不要包含英文逗号与竖线。\n\n【刷新间隔】\n功能说明：面板自动更新的间隔秒数。\n配置方法：填整数秒，1 到 86400 之间。\n注意事项：Surge 只在你打开策略面板或点刷新时才检查是否到时间，不会常驻后台请求。\n\n【显示IP】\n功能说明：控制面板里是否显示当前出口 IP。\n配置方法：填 true 或 false。\n\n【显示节点】\n功能说明：控制面板里是否显示 Cloudflare 节点代码（colo）。\n配置方法：填 true 或 false。\n\n【精简模式】\n功能说明：控制面板内容长度。开启后只显示状态、地区、三项探测结果与时间，共 4 行。\n配置方法：填 true 或 false。\n\n【图标风格】\n功能说明：控制卡片左上角图标的造型，风格只影响外观，不影响任何判定结果。\n配置方法：填气泡、星火或经典。\n取值示例：\n· GPT：六边形网格标志，贴合 ChatGPT 形象（默认）；连不上时自动改为描边版\n· 气泡：对话气泡 + 对应状态符号\n· 星火：可用时显示 sparkles，更有 AI 感\n· 经典：勾选徽章样式，更醒目\n注意事项：填其他值将回落到「GPT」。\n\n· 判定逻辑：会话接口返回 403 判为地区受限；首页与会话均通判为可用；首页通但会话不通判为部分可用；全部超时判为连不上
+
+[Script]
+ChatGPT 状态 = type=generic,script-path=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/Surge/Module/ChatGPT-Status/JS/ChatGPT-Status.js,script-update-interval=86400,timeout=10,engine=jsc,argument="title={{{标题}}}&interval={{{刷新间隔}}}&showip={{{显示IP}}}&shownode={{{显示节点}}}&compact={{{精简模式}}}&iconstyle={{{图标风格}}}"
+
+[Panel]
+ChatGPT 状态 = title="ChatGPT 状态",content="正在检测当前节点…\n\n点右上角可立即刷新",script-name=ChatGPT 状态,update-interval={{{刷新间隔}}}
