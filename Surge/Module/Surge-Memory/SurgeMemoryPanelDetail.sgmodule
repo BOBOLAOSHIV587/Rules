@@ -1,0 +1,19 @@
+#!name=Surge 内存详情
+#!desc=在策略选择视图显示 Surge 运行监控：运行时长、启动时间、当前内存 + 16 格进度条（粗实线当前占用、粗虚线延伸到峰值）、观测峰值/最低、活动连接、DNS 缓存；独立模块，和“Surge 内存面板”分开；iOS 需有效订阅
+#!date=2026-12-23
+#!category=🐹 BOBO面板模块
+#!author=Yi-r8[https://github.com/Yi-r8/Surge]
+
+# ============ 说明 ============
+# 信息面板（Information Panel）显示在 iOS 的策略选择视图里。
+# 面板内容由 generic 脚本生成：脚本用 $httpAPI（无需鉴权）读数据。
+# update-interval=60：每次切到策略选择视图且超过 60 秒未更新时自动
+# 刷新；点面板刷新按钮立即刷新。
+# 注意：手册说 iOS 上信息面板需要有效订阅（2021-09-22 之后到期），
+# 订阅过期时面板不显示，不影响其他功能。
+
+[Script]
+SurgeMemoryPanelDetail = type=generic,script-path=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/Surge/Module/Surge-Memory/JS/SurgeMemoryPanelDetail.js
+
+[Panel]
+Surge 内存详情 = title="Surge 运行监控",content="加载中…",script-name=SurgeMemoryPanelDetail,update-interval=60

@@ -1,0 +1,13 @@
+#!name=Surge 运行监控
+#!desc=Surge 运行监控卡片：显示运行时长、启动时间、配置重载、物理内存、采样峰值与活动连接。\n20 秒内连点两次刷新才会重启引擎。\n需 Surge iOS 6 以上并开启 http-api-mcp。
+#!date=2026-12-23
+#!category=🐹 BOBO面板模块
+#!author=zhiaon[https://github.com/zhiaon/Modules]
+
+[Script]
+Surge 运行时长-记录启动 = type=event,event-name=engine-started,script-path=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/Surge/Module/Surge-Memory/JS/Surge-RunTime.js,script-update-interval=86400,argument=record,timeout=10
+Surge 运行时长-记录重载 = type=event,event-name=profile-reloaded,script-path=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/Surge/Module/Surge-Memory/JS/Surge-RunTime.js,script-update-interval=86400,argument=record,timeout=10
+Surge 运行监控 = type=generic,script-path=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/Surge/Module/Surge-Memory/JS/Surge-RunTime.js,script-update-interval=86400,timeout=15
+
+[Panel]
+Surge 运行监控 = title="Surge 运行监控",content="正在读取运行时长与内存…\n\n自动刷新只监控。\n手动重启：20 秒内连续点两次右上角刷新。",style=info,script-name=Surge 运行监控,update-interval=60
