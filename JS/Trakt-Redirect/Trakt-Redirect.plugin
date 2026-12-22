@@ -1,0 +1,13 @@
+#!name=Trakt 简体中文与播放器跳转
+#!desc=为 Trakt 电影、剧集与单集详情补全简体中文标题和简介，并在简介中添加 Infuse、Forward 与 Rex 搜索跳转链接。
+#!date=2026-12-23
+#!category=🐹 BOBO Enhance
+#!author=6otho[https://github.com/6otho/Loon_tool]
+#!icon=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/Icons/AppIcons/Image/App/Trakt.png
+
+[Script]
+# > 拦截电影、剧集以及季集的全部详情接口
+http-response ^https?:\/\/api\.trakt\.tv\/(movies|shows)\/.+ requires-body=true, max-size=0, script-path=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/JS/Trakt-Redirect/JS/Trakt-Redirect.js, tag=Trakt 中文与播放器跳转
+
+[MITM]
+hostname = api.trakt.tv
