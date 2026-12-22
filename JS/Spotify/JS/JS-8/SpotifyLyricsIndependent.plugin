@@ -1,0 +1,26 @@
+#!name=Spotify歌词增强
+#!desc=QQ、酷狗、网易云、酷我与 LRCLIB 多源补充 Spotify 歌词，支持翻译、发音和简繁匹配。
+#!date=2026-12-23
+#!category=🐹 BOBO Premium
+#!author=ByteValley[https://github.com/ByteValley/NetTool]
+#!icon=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/Icons/AppIcons/Image/App/Spotify.png
+#!openUrl=https://apps.apple.com/app/id324684580
+
+[Script]
+# Spotify metadata 请求：追加 nonce 刷新 Spotify 的歌词可用状态
+http-request ^https?:\/\/(?:spclient(?:\.wg)?|[\w-]+-spclient)\.spotify\.com(?::443)?\/metadata\/\d+\/track\/(?:[a-fA-F0-9]{32}|[A-Za-z0-9]{22})(?:[\/?]|$) script-path = https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/JS/Spotify/JS/JS-8/JS/Spotify.Lyrics.Independent.Loon.js, timeout = 10, tag = Spotify 歌词 metadata 刷新
+
+# metadata JSON
+http-response ^https?:\/\/(?:spclient(?:\.wg)?|[\w-]+-spclient)\.spotify\.com(?::443)?\/metadata\/\d+\/track\/(?:[a-fA-F0-9]{32}|[A-Za-z0-9]{22})(?=[^#]*[?&]format=json(?:&|$)) script-path = https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/JS/Spotify/JS/JS-8/JS/Spotify.Lyrics.Independent.Loon.js, requires-body = true, binary-body-mode = false, max-size = 2097152, timeout = 15, tag = Spotify 歌词 metadata JSON
+
+# metadata Protobuf
+http-response ^https?:\/\/(?:spclient(?:\.wg)?|[\w-]+-spclient)\.spotify\.com(?::443)?\/metadata\/\d+\/track\/(?:[a-fA-F0-9]{32}|[A-Za-z0-9]{22})(?![^#]*[?&]format=json(?:&|$)) script-path = https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/JS/Spotify/JS/JS-8/JS/Spotify.Lyrics.Independent.Loon.js, requires-body = true, binary-body-mode = true, max-size = 2097152, timeout = 15, tag = Spotify 歌词 metadata Protobuf
+
+# color-lyrics JSON
+http-response ^https?:\/\/(?:spclient(?:\.wg)?|[\w-]+-spclient)\.spotify\.com(?::443)?\/color-lyrics\/v2\/track\/(?:[a-fA-F0-9]{32}|[A-Za-z0-9]{22})(?=[^#]*[?&]format=json(?:&|$)) script-path = https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/JS/Spotify/JS/JS-8/JS/Spotify.Lyrics.Independent.Loon.js, requires-body = true, binary-body-mode = false, max-size = 2097152, timeout = 15, tag = Spotify 多源歌词 JSON
+
+# color-lyrics Protobuf
+http-response ^https?:\/\/(?:spclient(?:\.wg)?|[\w-]+-spclient)\.spotify\.com(?::443)?\/color-lyrics\/v2\/track\/(?:[a-fA-F0-9]{32}|[A-Za-z0-9]{22})(?![^#]*[?&]format=json(?:&|$)) script-path = https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/JS/Spotify/JS/JS-8/JS/Spotify.Lyrics.Independent.Loon.js, requires-body = true, binary-body-mode = true, max-size = 2097152, timeout = 15, tag = Spotify 多源歌词 Protobuf
+
+[MITM]
+hostname = spclient.wg.spotify.com, spclient.spotify.com, *-spclient.spotify.com

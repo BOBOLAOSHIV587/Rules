@@ -1,0 +1,36 @@
+#!name=Spotify 多源歌词
+#!desc=补充 Spotify 多源歌词：QQ音乐、网易云、酷狗、酷我、LRCLIB、Musixmatch；\n结合歌名、歌手、时长与时间轴择优匹配。\n支持中文翻译、简繁互译、粤语/闽南语发音、预取缓存，可选保留 Spotify 原词。
+#!date=2026-12-23
+#!category=🐹 BOBO Premium
+#!author=ByteValley[https://github.com/ByteValley/NetTool]
+#!icon=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/Icons/AppIcons/Image/App/Spotify.png
+#!openUrl=https://apps.apple.com/app/id324684580
+#!arguments=原词优先:false,翻译:true,简繁互译:true,译文样式:小字,发音:true,检索预算:6500,预取预算:4000,缓存分钟:30,歌词源:qq+netease+kugou+kuwo+lrclib+musixmatch,日志级别:core
+#!arguments-desc=原词优先：false = 外部歌词达到匹配条件时优先替换，未找到则保留 Spotify 原词（默认）；true = Spotify 有原词时只补译文/简繁。\n翻译：为外语歌词逐行补中文译文。\n简繁互译：自动判断中文歌词的简/繁体，逐行补另一种写法（本地处理，不联网）。\n译文样式：小字 = 使用 Spotify 翻译字段显示在原句下方；不显示可在歌词页点「翻译」，仍不显示可改用「换行」（拼在原句下一行）。\n发音：true = 仅识别闽南语/粤语；all = 为所有中文歌词检索；false = 关闭（仅有匹配来源时显示）。\n检索预算：歌词页等待外部歌词检索的最长时间（2000-12000 毫秒）。\n预取预算：播放页 metadata 阶段预取歌词的最长时间；0 = 关闭预取。\n缓存分钟：预取结果保留时间；0 = 关闭缓存（同时禁用预取）。\n歌词源：用 + 连接来源，可删减或调整顺序。\n日志级别：core = 核心日志；debug = 记录每个请求与候选评分。
+
+[Rule]
+# 阻止 spclient 走 QUIC(HTTP/3)：QUIC 无法被 MITM，手机端会绕过脚本
+AND,((PROTOCOL,QUIC),(DOMAIN-KEYWORD,spclient)),REJECT-NO-DROP
+
+[Script]
+# metadata 请求：追加 nonce，避免命中 Spotify 的 has_lyrics=false 缓存
+spotify-lyrics-metadata-request = type=http-request, pattern=^https:\/\/(?:spclient(?:\.wg)?|[\w-]+-spclient)\.spotify\.com(?::443)?\/metadata\/\d+\/track\/(?:[a-fA-F0-9]{32}|[A-Za-z0-9]{22})(?:[\/?]|$), script-path=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/JS/Spotify/JS/JS-8/JS/Spotify.Lyrics.Independent.Surge.js, timeout=10, argument="prefer_original={{{原词优先}}}&translation={{{翻译}}}&convert={{{简繁互译}}}&trans_style={{{译文样式}}}&romanization={{{发音}}}&budget={{{检索预算}}}&prefetch_budget={{{预取预算}}}&cache_minutes={{{缓存分钟}}}&sources={{{歌词源}}}&log_level={{{日志级别}}}"
+
+# metadata 响应（JSON / Protobuf）：取歌曲资料 → 预取歌词 → 打开 has_lyrics
+spotify-lyrics-metadata-json = type=http-response, pattern=^https:\/\/(?:spclient(?:\.wg)?|[\w-]+-spclient)\.spotify\.com(?::443)?\/metadata\/\d+\/track\/(?:[a-fA-F0-9]{32}|[A-Za-z0-9]{22})(?=[^#]*[?&]format=json(?:&|$)), script-path=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/JS/Spotify/JS/JS-8/JS/Spotify.Lyrics.Independent.Surge.js, requires-body=true, binary-body-mode=false, max-size=2097152, timeout=12, argument="prefer_original={{{原词优先}}}&translation={{{翻译}}}&convert={{{简繁互译}}}&trans_style={{{译文样式}}}&romanization={{{发音}}}&budget={{{检索预算}}}&prefetch_budget={{{预取预算}}}&cache_minutes={{{缓存分钟}}}&sources={{{歌词源}}}&log_level={{{日志级别}}}"
+
+spotify-lyrics-metadata-protobuf = type=http-response, pattern=^https:\/\/(?:spclient(?:\.wg)?|[\w-]+-spclient)\.spotify\.com(?::443)?\/metadata\/\d+\/track\/(?:[a-fA-F0-9]{32}|[A-Za-z0-9]{22})(?![^#]*[?&]format=json(?:&|$)), script-path=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/JS/Spotify/JS/JS-8/JS/Spotify.Lyrics.Independent.Surge.js, requires-body=true, binary-body-mode=true, max-size=2097152, timeout=12, argument="prefer_original={{{原词优先}}}&translation={{{翻译}}}&convert={{{简繁互译}}}&trans_style={{{译文样式}}}&romanization={{{发音}}}&budget={{{检索预算}}}&prefetch_budget={{{预取预算}}}&cache_minutes={{{缓存分钟}}}&sources={{{歌词源}}}&log_level={{{日志级别}}}"
+
+# color-lyrics（JSON / Protobuf）：原词 + 译文 或 替换为全网最佳歌词；OPTIONS 预检原样放行
+spotify-lyrics-json = type=http-response, pattern=^https:\/\/(?:spclient(?:\.wg)?|[\w-]+-spclient)\.spotify\.com(?::443)?\/color-lyrics\/v2\/track\/(?:[a-fA-F0-9]{32}|[A-Za-z0-9]{22})(?=[^#]*[?&]format=json(?:&|$)), script-path=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/JS/Spotify/JS/JS-8/JS/Spotify.Lyrics.Independent.Surge.js, requires-body=true, binary-body-mode=false, max-size=2097152, timeout=15, argument="prefer_original={{{原词优先}}}&translation={{{翻译}}}&convert={{{简繁互译}}}&trans_style={{{译文样式}}}&romanization={{{发音}}}&budget={{{检索预算}}}&prefetch_budget={{{预取预算}}}&cache_minutes={{{缓存分钟}}}&sources={{{歌词源}}}&log_level={{{日志级别}}}"
+
+spotify-lyrics-protobuf = type=http-response, pattern=^https:\/\/(?:spclient(?:\.wg)?|[\w-]+-spclient)\.spotify\.com(?::443)?\/color-lyrics\/v2\/track\/(?:[a-fA-F0-9]{32}|[A-Za-z0-9]{22})(?![^#]*[?&]format=json(?:&|$)), script-path=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/JS/Spotify/JS/JS-8/JS/Spotify.Lyrics.Independent.Surge.js, requires-body=true, binary-body-mode=true, max-size=2097152, timeout=15, argument="prefer_original={{{原词优先}}}&translation={{{翻译}}}&convert={{{简繁互译}}}&trans_style={{{译文样式}}}&romanization={{{发音}}}&budget={{{检索预算}}}&prefetch_budget={{{预取预算}}}&cache_minutes={{{缓存分钟}}}&sources={{{歌词源}}}&log_level={{{日志级别}}}"
+
+# iOS / iPad / Android：曲目资料走批量 extended-metadata（POST），在这里打开 has_lyrics，客户端才会显示歌词入口并请求 color-lyrics
+spotify-lyrics-extended-metadata = type=http-response, pattern=^https:\/\/(?:spclient(?:\.wg)?|[\w-]+-spclient)\.spotify\.com(?::443)?\/extended-metadata\/v\d+\/extended-metadata, script-path=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/JS/Spotify/JS/JS-8/JS/Spotify.Lyrics.Independent.Surge.js, requires-body=true, binary-body-mode=true, max-size=4194304, timeout=12, argument="prefer_original={{{原词优先}}}&translation={{{翻译}}}&convert={{{简繁互译}}}&trans_style={{{译文样式}}}&romanization={{{发音}}}&budget={{{检索预算}}}&prefetch_budget={{{预取预算}}}&cache_minutes={{{缓存分钟}}}&sources={{{歌词源}}}&log_level={{{日志级别}}}"
+
+# iOS 播放页卡片列表 scrollsita：给 Spotify 无原生歌词的歌补「歌词」卡片，并隐藏卡片区广告
+spotify-lyrics-scroll = type=http-response, pattern=^https:\/\/(?:spclient(?:\.wg)?|[\w-]+-spclient)\.spotify\.com(?::443)?\/scrollsita\/v\d+\/scroll\/, script-path=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/JS/Spotify/JS/JS-8/JS/Spotify.Lyrics.Independent.Surge.js, requires-body=true, binary-body-mode=true, max-size=2097152, timeout=5, argument="prefer_original={{{原词优先}}}&translation={{{翻译}}}&convert={{{简繁互译}}}&trans_style={{{译文样式}}}&romanization={{{发音}}}&budget={{{检索预算}}}&prefetch_budget={{{预取预算}}}&cache_minutes={{{缓存分钟}}}&sources={{{歌词源}}}&log_level={{{日志级别}}}"
+
+[MITM]
+hostname = %APPEND% spclient.wg.spotify.com, spclient.spotify.com, *spclient.spotify.com
