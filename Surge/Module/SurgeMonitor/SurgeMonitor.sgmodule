@@ -1,0 +1,18 @@
+#!name=𝒮𝓊𝓇𝑔𝑒 ℳ𝑜𝓃𝒾𝓉𝑜𝓇 · 𝒯𝒶𝒾𝓁𝓈𝒸𝒶𝓁𝑒 · 𝒲𝒢
+#!desc=𝒮𝓊𝓇𝑔𝑒 ℳ𝑜𝓃𝒾𝓉𝑜𝓇 / 𝒯𝒶𝒾𝓁𝓈𝒸𝒶𝓁𝑒 𝒲𝒾𝓇𝑒𝒢𝓊𝒶𝓇𝒹 合并面板
+#!category=🐹 BOBO面板模块
+#!author=Hellow2026[https://github.com/Hellow2026/Network]
+#!arguments=TAILNET:-,API_KEY:tskey-api-xxx,MAX_VISIBLE:5,HIDE_DUP:true,CLEAN_DUP:false,DRY_RUN:false,MIN_OFFLINE_HOURS:24,SHOW_IP:true
+#!arguments-desc=API_KEY: 填你的 Tailscale API access token（tskey-api- 开头），其他保持默认。\n需开启 Surge 设置里的 HTTP API 与 MCP。
+
+[Panel]
+MemoryTraffic = title="𝒮𝓊𝓇𝑔𝑒 ℳ𝑜𝓃𝒾𝓉𝑜𝓇",content="正在读取 Surge 状态…",style=info,script-name=memory-traffic,update-interval=60
+Tailscale-Panel = title="𝒯𝒶𝒾𝓁𝓈𝒸𝒶𝓁𝑒 𝒲𝒾𝓇𝑒𝒢𝓊𝒶𝓇𝒹",content="正在读取设备状态…",style=info,script-name=ℳ𝑜𝓃𝒾𝓉𝑜𝓇.𝒯𝒶𝒾𝓁𝓈𝒸𝒶𝓁𝑒.𝒲𝒾𝓇𝑒𝒢𝓊𝒶𝓇𝒹,update-interval=60
+
+[Script]
+ℳ𝑜𝓃𝒾𝓉𝑜𝓇.𝒯𝒶𝒾𝓁𝓈𝒸𝒶𝓁𝑒.𝒲𝒾𝓇𝑒𝒢𝓊𝒶𝓇𝒹 = type=generic,timeout=30,argument=tailnet={{{TAILNET}}}&apikey={{{API_KEY}}}&max_visible={{{MAX_VISIBLE}}}&hide_dup={{{HIDE_DUP}}}&clean_dup={{{CLEAN_DUP}}}&dry_run={{{DRY_RUN}}}&min_offline_hours={{{MIN_OFFLINE_HOURS}}}&show_ip={{{SHOW_IP}}},script-path=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/Surge/Module/SurgeMonitor/JS/ℳ𝑜𝓃𝒾𝓉𝑜𝓇.𝒯𝒶𝒾𝓁𝓈𝒸𝒶𝓁𝑒.𝒲𝒾𝓇𝑒𝒢𝓊𝒶𝓇𝒹.js,script-update-interval=60
+memory-traffic = type=generic,timeout=30,argument=panel=memory,script-path=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/Surge/Module/SurgeMonitor/JS/ℳ𝑜𝓃𝒾𝓉𝑜𝓇.𝒯𝒶𝒾𝓁𝓈𝒸𝒶𝓁𝑒.𝒲𝒾𝓇𝑒𝒢𝓊𝒶𝓇𝒹.js,script-update-interval=60
+memory-traffic-profile-reloaded = type=event,event-name=profile-reloaded,timeout=10,argument=panel=memory&invalidate-policy-cache,script-path=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/Surge/Module/SurgeMonitor/JS/ℳ𝑜𝓃𝒾𝓉𝑜𝓇.𝒯𝒶𝒾𝓁𝓈𝒸𝒶𝓁𝑒.𝒲𝒾𝓇𝑒𝒢𝓊𝒶𝓇𝒹.js,script-update-interval=60
+memory-traffic-engine-started = type=event,event-name=engine-started,timeout=10,argument=panel=memory&invalidate-policy-cache,script-path=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/Surge/Module/SurgeMonitor/JS/ℳ𝑜𝓃𝒾𝓉𝑜𝓇.𝒯𝒶𝒾𝓁𝓈𝒸𝒶𝓁𝑒.𝒲𝒾𝓇𝑒𝒢𝓊𝒶𝓇𝒹.js,script-update-interval=60
+Surge 运行时长-记录启动 = type=event,event-name=engine-started,argument=record,script-path=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/Surge/Module/SurgeMonitor/JS/ℳ𝑜𝓃𝒾𝓉𝑜𝓇.𝒯𝒶𝒾𝓁𝓈𝒸𝒶𝓁𝑒.𝒲𝒾𝓇𝑒𝒢𝓊𝒶𝓇𝒹.js,script-update-interval=60,timeout=10
+Surge 运行时长-记录重载 = type=event,event-name=profile-reloaded,argument=record,script-path=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/Surge/Module/SurgeMonitor/JS/ℳ𝑜𝓃𝒾𝓉𝑜𝓇.𝒯𝒶𝒾𝓁𝓈𝒸𝒶𝓁𝑒.𝒲𝒾𝓇𝑒𝒢𝓊𝒶𝓇𝒹.js,script-update-interval=60,timeout=10
