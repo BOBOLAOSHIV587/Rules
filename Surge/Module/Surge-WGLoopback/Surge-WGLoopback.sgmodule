@@ -1,0 +1,27 @@
+#!name=𝒲𝒾𝓇𝑒𝒢𝓊𝒶𝓇𝒹 𝐿𝑜𝑜𝓅𝒷𝒶𝒸𝓀
+#!desc=在本机用两条 WireGuard 隧道（127.0.0.1 互连）把 10.7.0.1 回环到设备自身服务，无需 VPS、不额外开 VPN。\n\n装完打开面板点刷新：自动检查配置，缺隧道则生成密钥并写入当前配置的 [WireGuard local-loop-a] / [WireGuard local-loop-b] 段。
+#!category=🐹 BOBO面板模块
+#!author=Hellow2026[https://github.com/Hellow2026/Network]
+#!system=ios
+#!requirement=CORE_VERSION>=25
+
+
+# 脚本会自动处理：
+#   1) 写入 [WireGuard local-loop-a] / [WireGuard local-loop-b] 两个段（随机新密钥，已做配对自检）；
+#   2) 把 tun-included-routes 补上 10.7.0.1/32。
+
+
+# [Proxy]
+# 仍需在「配置」里保留（Surge 模块不能定义 [Proxy] 策略，脚本不改它们）：
+# LocalLoop-A = wireguard, section-name=local-loop-a
+# LocalLoop-B = wireguard, section-name=local-loop-b
+
+# [Rule] 第一条
+# IP-CIDR,10.7.0.1/32,LocalLoop-A,no-resolve
+
+
+[Panel]
+WG回环 = title="WG回环",content="点右上角刷新：检查状态，缺隧道则生成并写入",style=info,script-name=𝓦𝓰𝓛𝓸𝓸𝓹𝓫𝓪𝓬𝓴,update-interval=60
+
+[Script]
+𝓦𝓰𝓛𝓸𝓸𝓹𝓫𝓪𝓬𝓴 = type=generic,script-path=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/Surge/Module/Surge-WGLoopback/JS/WG-Loop-Keygen.js,script-update-interval=86400,timeout=20
