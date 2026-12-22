@@ -1,0 +1,17 @@
+#!name=PTT Imgur 修正和跳過年齡驗證
+#!desc=修正 PTT 網頁版無法顯示 Imgur 圖片的問題；跳過年齡驗證
+#!date=2026-12-23
+#!category=🐹 BOBO Enhance
+#!author=Black-Magic-Lab[https://github.com/Black-Magic-Lab/Surge]
+
+[Header Rewrite]
+# PTT 跳過年齡驗證
+http-response ^https://www.ptt.cc header-add set-cookie over18=1
+http-response ^https://ptt.cc header-add set-cookie over18=1
+
+[Script]
+# PTT Imgur 修正
+PTT Imgur 修正 = type=http-response,pattern=^https://www.ptt.cc/bbs/.*requires-body=1,max-size=0,script-update-interval=86400,script-path=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/JS/PTT/JS/PTT.js
+
+[MITM]
+hostname = %APPEND% www.ptt.cc, ptt.cc
