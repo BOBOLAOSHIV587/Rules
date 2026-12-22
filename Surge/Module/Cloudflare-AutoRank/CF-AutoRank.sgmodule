@@ -1,0 +1,18 @@
+#!name=Cloudflare IP 一键优选（预览版）
+#!desc=一键优选 10 个出口地区与 YouTube Premium 检测地区一致的节点，自动同步后台。\n默认省流，完成后刷新订阅即可。
+#!category=🐹 BOBO面板模块
+#!author=nuvora-f44c84[https://github.com/nuvora-f44c84/surge-modules]
+#!arguments=backend,mode:lite,candidates:160,admin_password
+#!arguments-desc=backend填后台域名，不含协议。\nmode为lite或full。\n\n后台地址与密码由用户填写，参数不随公开脚本发布；\n密码含双引号、反斜杠或换行时使用b64:加UTF-8 Base64（不是加密）。\n不要分享填好密码的参数或模块。\n\ncandidates为下载初筛上限40–1024，默认160；\n轻量初筛独立固定为省流1280个、完整2560个，不随candidates变化。
+
+[Script]
+CF-AutoRank-Run = type=generic,script-path=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/Surge/Module/Cloudflare-AutoRank/JS/JS-1/CF-AutoRank.js,timeout=3600,engine=webview,argument="start|{{{backend}}}|{{{mode}}}|{{{candidates}}}|{{{admin_password}}}"
+CF-AutoRank-Status = type=generic,script-path=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/Surge/Module/Cloudflare-AutoRank/JS/JS-1/CF-AutoRank.js,timeout=5,engine=jsc,argument="status|{{{backend}}}|{{{mode}}}|{{{candidates}}}|"
+CF-AutoRank-Cancel = type=generic,script-path=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/Surge/Module/Cloudflare-AutoRank/JS/JS-1/CF-AutoRank.js,timeout=5,engine=jsc,argument="cancel|{{{backend}}}|{{{mode}}}|{{{candidates}}}|"
+CF-AutoRank-Verify = type=generic,script-path=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/Surge/Module/Cloudflare-AutoRank/JS/JS-1/CF-AutoRank.js,timeout=180,engine=webview,argument="verify|{{{backend}}}|{{{mode}}}|{{{candidates}}}|{{{admin_password}}}"
+
+CF-AutoRank-Rename = type=generic,script-path=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/Surge/Module/Cloudflare-AutoRank/JS/JS-1/CF-AutoRank.js,timeout=600,engine=webview,argument="rename|{{{backend}}}|{{{mode}}}|{{{candidates}}}|{{{admin_password}}}"
+
+[Panel]
+CF-AutoRank-Overview = title="Cloudflare 一键优选",content="模块已载入\n点击开始；进度见下方",style=info,icon=cloud.fill,icon-color=#F48120,script-name=CF-AutoRank-Run,update-interval=1
+CF-AutoRank-Progress = title="Cloudflare 测速进度",content="模块已载入\n刷新查看进度",style=info,icon=chart.bar.fill,icon-color=#F48120,script-name=CF-AutoRank-Status,update-interval=1
