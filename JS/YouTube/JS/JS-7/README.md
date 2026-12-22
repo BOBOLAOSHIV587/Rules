@@ -10,6 +10,10 @@ https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/JS/YouTube/JS/JS-7/Y
 ```
 ## 更新日志
 
+### 2026-12-22
+
+- **v13**：修复 v12 让首页变慢（大的首页要多等两秒多），去广告效果不变。
+
 ### 2026-12-17
 
 - **v12**：并入「YouTube 首页去广告」模块（YouTube-ADBlock-on-Feed v9）。首页信息流再按广告特征扫一遍，删掉漏网的 Sponsored 广告卡片（以前漏掉的 Trip.com、Temu、IKEA 这类都能删掉），那个模块可以关掉了。
