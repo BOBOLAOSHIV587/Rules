@@ -1,0 +1,12 @@
+#!name=Threads 圖片修復
+#!desc=只對電腦網頁版有效
+#!date=2026-12-23
+#!category=🐹 BOBO Enhance
+#!author=Black-Magic-Lab[https://github.com/Black-Magic-Lab/Surge]
+#!icon=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/Icons/AppIcons/Image/App/Threads.png
+
+[Header Rewrite]
+http-response ^https://(.*).(fbcdn.net|cdninstagram.com)/(.*) header-replace cross-origin-resource-policy cross-origin
+
+[MITM]
+hostname = %APPEND% *.cdninstagram.com, *.fbcdn.net
