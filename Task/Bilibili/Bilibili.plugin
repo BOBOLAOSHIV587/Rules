@@ -1,0 +1,21 @@
+#!name=B站签到
+#!desc=B站每日签到与任务；未登录时通过通知跳转网页扫码（仅存本机登录态）。
+#!date=2026-12-23
+#!category=🐹 BOBO Task
+#!author=波波老师[https://github.com/BOBOLAOSHIV587/Rules],Gemini[https://gemini.google.com/],zhiaon[https://github.com/zhiaon/Modules]
+#!icon=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/Icons/AppIcons/Image/App/BilibiliRed.png
+
+[Argument]
+AutoCheckin = switch,true,tag=开启自动签到,desc=每日定时执行任务与分享
+AutoShare = switch,true,tag=自动分享视频,desc=未完成时自动分享热门视频
+CoinCount = input,"0",tag=自动投币数量,desc=投币数量（0/1/2），默认 0
+CronExp = input,"0 8 * * *",tag=签到执行时间,desc=五段 Cron，默认 0 8 * * *
+NotifyFail = switch,true,tag=开启失败通知,desc=失败时发送通知
+AutoQr = switch,false,tag=自动弹出二维码,desc=打开 B站 时自动发扫码通知
+Cookie = input,"-",tag=手动填写Cookie,desc=填 - 使用扫码登录态
+
+[Script]
+cron {${CronExp}} script-path=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/Task/Bilibili/JS/JS-1/Bilibili-Checkin-Pages.js, timeout=120, tag=B站自动签到, argument="auto|${AutoCheckin}|${AutoShare}|${CoinCount}|${CronExp}|${NotifyFail}|${AutoQr}|${Cookie}"
+generic script-path=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/Task/Bilibili/JS/JS-1/Bilibili-Checkin-Pages.js, timeout=120, tag=B站立即签到, argument="manual|${AutoCheckin}|${AutoShare}|${CoinCount}|${CronExp}|${NotifyFail}|${AutoQr}|${Cookie}"
+generic script-path=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/Task/Bilibili/JS/JS-1/Bilibili-Checkin-Pages.js, timeout=30, tag=B站扫码登录, argument="scan|${AutoCheckin}|${AutoShare}|${CoinCount}|${CronExp}|${NotifyFail}|${AutoQr}|${Cookie}"
+generic script-path=https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/Task/Bilibili/JS/JS-1/Bilibili-Checkin-Pages.js, timeout=30, tag=B站签到状态, argument="status|${AutoCheckin}|${AutoShare}|${CoinCount}|${CronExp}|${NotifyFail}|${AutoQr}|${Cookie}"
